@@ -1,0 +1,389 @@
+/* Scio NPS 2027 trainer — static, progress in localStorage */
+"use strict";
+const BANK=window.BANK;
+const SECS=["vsp","mat","aj"];
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const LET="ABCDE",LET2="KLMN";
+const pts=x=>{const r=Math.round(x*100)/100;return S.lang==="ru"?String(r).replace(".",","):String(r)};
+
+/* ---------- storage ---------- */
+const KEY="scio2027";
+const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  return Object.assign({lang:"ru",target:2,stats:{vsp:{},mat:{},aj:{}},exams:{vsp:[],mat:[],aj:[]},days:{}},d)})();
+SECS.forEach(s=>{S.stats[s]=S.stats[s]||{};S.exams[s]=S.exams[s]||[]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function record(sec,id,ok){const st=S.stats[sec][id]||{n:0,k:0};st.n++;if(ok)st.k++;st.l=ok?1:0;st.t=Date.now();S.stats[sec][id]=st;S.days[today()]=(S.days[today()]||0)+1;save()}
+
+/* ---------- i18n ---------- */
+const I={
+ru:{lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика на английском и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
+ home:"Главная",test:"Тест",train:"Тренажёр",ref:"Справочник",
+ foot:"Задания оригинальные, составлены для тренировки, не взяты из тестов Scio. Прогресс хранится только в этом браузере.",
+ daysTo:"дней до экзамена",daysTo1:"день до экзамена",daysTo2:"дня до экзамена",examDay:"Сегодня экзамен. Удачи!",examPast:"Этот срок уже прошёл, выбери следующий.",
+ targetTerm:"Мой срок",terms:"Сроки NPS 2027",termNote:"Все сроки — субботы. Какие тесты проходят в каждый срок и точную дату окончания регистрации проверь на scio.sk: для мартовского срока регистрация обычно закрывается примерно в начале марта, позже растёт плата.",
+ ready:"Готовность",readyHow:"Готовность = 40 % точность последних ответов + 30 % охват банка + 30 % лучший пробный тест.",
+ acc:"точность",cov:"охват",mock:"лучший тест",lv:["старт","в пути","хорошо","почти готово","готово"],
+ perDay:n=>`Чтобы пройти все новые вопросы до экзамена, решай примерно ${n} в день.`,
+ todayDone:n=>`Сегодня решено: ${n}`,
+ open:"Открыть",questions:"вопросов",
+ rules:"Правила экзамена",
+ data:"Мои данные",exp:"Скачать прогресс",imp:"Загрузить прогресс",reset:"Сбросить всё",resetSure:"Нажми ещё раз, чтобы удалить весь прогресс",
+ cats:"Темы",all:"все",none:"снять",src:"Какие вопросы",srcAll:"все",srcNew:"новые",srcBad:"мои ошибки",howMany:"Сколько",start:"Начать",
+ noQ:"Нет вопросов под этот выбор.",check:"Проверить",next:"Дальше",finish:"Завершить",right:"Верно",wrong:"Неверно",corrAns:"Правильный ответ",
+ yourAns:"Твой ответ",noAns:"без ответа",expl:"Объяснение",again:"Ещё раз",toStart:"К выбору",
+ trainDone:"Тренировка завершена",weak:"Слабые места",typeAns:"Впиши ответ",listen:"Прослушать",listening:"Звучит…",playsLeft:n=>`осталось прослушиваний: ${n}`,noTTS:"Браузер не поддерживает озвучку. Текст записи:",showText:"Показать текст записи",
+ fullTest:"Полный пробный тест",miniTest:"Мини-тест",fullDesc:"Формат и время как на экзамене, баллы с вычетом −1/3 за ошибку.",miniDesc:"Треть объёма и времени: удобно на каждый день.",
+ part:"Часть",of:"из",prev:"Назад",flag:"Отметить",unflag:"Снять отметку",clear:"Стереть ответ",endPart:"Завершить часть",endTest:"Сдать тест",sure:"Нажми ещё раз для подтверждения",
+ answered:"отвечено",nextPart:"Следующая часть",partBreak:"Часть завершена. В следующей части вернуться к предыдущей нельзя, как на экзамене.",timeUp:"Время вышло",
+ result:"Результат",points:"баллов",okN:"верно",badN:"неверно",skipN:"пропущено",byCat:"По темам",review:"Разбор",filtAll:"все",filtBad:"ошибки и пропуски",filtOk:"верные",
+ history:"История тестов",noHist:"Пока нет пройденных тестов.",running:"Идёт тест",resume:"Продолжить",abandon:"Прервать тест",
+ stats:"Точность по темам",seen:"решено",lastWrong:"ошибок сейчас",
+ keys:"Клавиши: 1–5 выбор ответа, Enter — дальше.",
+ openNote:"Открытый вопрос: впиши одно слово заглавными буквами. За ошибку баллы не снимаются.",
+ an2Note:"Задание из двух частей: выбери по одному варианту в каждой колонке. Балл только за обе верные.",
+ matLang:"В Словакии MAT сдаётся только на словацком. Английская версия есть у Scio в Чехии и принимается отдельными вузами — проверь, какой язык нужен твоему вузу.",
+ ttsHint:"Аудио озвучивается голосом браузера (английский). На экзамене запись звучит из колонок."},
+en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics in English and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
+ home:"Home",test:"Test",train:"Trainer",ref:"Reference",
+ foot:"All tasks are original practice items, not taken from Scio tests. Progress is stored only in this browser.",
+ daysTo:"days to the exam",daysTo1:"day to the exam",daysTo2:"days to the exam",examDay:"Exam day today. Good luck!",examPast:"This term has passed; pick the next one.",
+ targetTerm:"My term",terms:"NPS 2027 dates",termNote:"All dates are Saturdays. Check scio.sk for which tests run on each date and the exact registration deadline: for the March term registration usually closes around early March, and late registration costs more.",
+ ready:"Readiness",readyHow:"Readiness = 40% accuracy of latest answers + 30% bank coverage + 30% best practice test.",
+ acc:"accuracy",cov:"coverage",mock:"best test",lv:["starting","on the way","good","almost ready","ready"],
+ perDay:n=>`To see every new question before the exam, do about ${n} a day.`,
+ todayDone:n=>`Done today: ${n}`,
+ open:"Open",questions:"questions",
+ rules:"Exam rules",
+ data:"My data",exp:"Download progress",imp:"Load progress",reset:"Reset everything",resetSure:"Click again to delete all progress",
+ cats:"Topics",all:"all",none:"clear",src:"Which questions",srcAll:"all",srcNew:"new",srcBad:"my mistakes",howMany:"How many",start:"Start",
+ noQ:"No questions match this selection.",check:"Check",next:"Next",finish:"Finish",right:"Correct",wrong:"Wrong",corrAns:"Correct answer",
+ yourAns:"Your answer",noAns:"no answer",expl:"Explanation",again:"Again",toStart:"Back to setup",
+ trainDone:"Practice finished",weak:"Weak spots",typeAns:"Type your answer",listen:"Play",listening:"Playing…",playsLeft:n=>`plays left: ${n}`,noTTS:"Your browser cannot read aloud. Transcript:",showText:"Show transcript",
+ fullTest:"Full practice test",miniTest:"Mini test",fullDesc:"Exam format and timing, scored with −1/3 for a wrong answer.",miniDesc:"A third of the length and time: handy every day.",
+ part:"Part",of:"of",prev:"Back",flag:"Flag",unflag:"Unflag",clear:"Clear answer",endPart:"End part",endTest:"Submit test",sure:"Click again to confirm",
+ answered:"answered",nextPart:"Next part",partBreak:"Part finished. As in the exam, you cannot return to the previous part.",timeUp:"Time is up",
+ result:"Result",points:"points",okN:"correct",badN:"wrong",skipN:"skipped",byCat:"By topic",review:"Review",filtAll:"all",filtBad:"wrong & skipped",filtOk:"correct",
+ history:"Test history",noHist:"No tests taken yet.",running:"Test in progress",resume:"Resume",abandon:"Abandon test",
+ stats:"Accuracy by topic",seen:"done",lastWrong:"current mistakes",
+ keys:"Keys: 1–5 pick an answer, Enter for next.",
+ openNote:"Open question: write one word in capital letters. No points are deducted for a wrong answer.",
+ an2Note:"Two-part task: pick one option in each column. The point counts only if both are right.",
+ matLang:"In Slovakia MAT is offered only in Slovak. Scio offers an English version in the Czech Republic, accepted by some universities — check which language your university needs.",
+ ttsHint:"Audio is read by your browser's English voice. In the exam the recording is played through speakers."}};
+const t=(k,...a)=>{const v=(I[S.lang]||I.ru)[k];return typeof v==="function"?v(...a):(v??k)};
+const L=o=>o==null?"":typeof o==="string"?o:(o[S.lang]||o.ru||"");
+
+/* ---------- section meta ---------- */
+const META={
+ vsp:{name:"VŠP",c:"var(--vsp)",full:{ru:"Všeobecné študijné predpoklady — общие учебные предпосылки",en:"Všeobecné študijné predpoklady — general study aptitude"},lang:{ru:"на словацком",en:"in Slovak"},
+  parts:{ru:["1-я часть: вербальная, 35 мин","2-я часть: аналитическая и числовая, 50 мин"],en:["Part 1: verbal, 35 min","Part 2: analytical & numerical, 50 min"]}},
+ mat:{name:"MAT",c:"var(--mat)",full:{ru:"Matematika — математика (английская версия)",en:"Mathematics (English version)"},lang:{ru:"на английском",en:"in English"},parts:{ru:["30 заданий, 90 мин"],en:["30 tasks, 90 min"]}},
+ aj:{name:"AJ",c:"var(--aj)",full:{ru:"Anglický jazyk — английский язык",en:"English language"},lang:{ru:"на английском",en:"in English"},parts:{ru:["Аудирование, чтение, лексика, грамматика, открытые вопросы — 60 мин"],en:["Listening, reading, vocabulary, grammar, open questions — 60 min"]}}};
+const INSTR={
+ syn:{ru:"Выбери слово, наиболее близкое по значению к подчёркнутому.",en:"Choose the word closest in meaning to the underlined one."},
+ ant:{ru:"Выбери слово с противоположным значением.",en:"Choose the word with the opposite meaning."},
+ an:{ru:"Выбери пару с тем же отношением, что и в заданной паре (порядок важен).",en:"Choose the pair with the same relationship as the given pair (order matters)."},
+ an2:{ru:"Дополни аналогию: одно слово из левой и одно из правой колонки.",en:"Complete the analogy: one word from the left and one from the right column."},
+ dop:{ru:"Выбери вариант, который лучше всего дополняет предложение.",en:"Choose the option that best completes the sentence."},
+ txt:{ru:"Прочитай текст и ответь на вопрос.",en:"Read the text and answer the question."},
+ cmp:{ru:"Сравни величины A и B.",en:"Compare quantities A and B."},
+ suf:{ru:"Реши, хватает ли данных (1) и (2), чтобы ответить на вопрос.",en:"Decide whether statements (1) and (2) are enough to answer the question."},
+ listen:{ru:"Прослушай запись и ответь на вопрос.",en:"Listen to the recording and answer the question."},
+ read:{ru:"Прочитай текст и выбери один верный ответ.",en:"Read the text and choose one correct answer."},
+ vocab:{ru:"Что значит выделенное слово или выражение?",en:"What does the underlined word or phrase mean?"},
+ gram:{ru:"Выбери вариант, который правильно заполняет пропуск.",en:"Choose the option that correctly fills the gap."},
+ open:{ru:"Впиши ОДНО слово заглавными буквами. Если в скобках дано слово, образуй от него нужную форму.",en:"Write ONE word in capitals. If a word is given in brackets, form the right word from it."}};
+const TERMS=[["2027-01-30"],["2027-02-20"],["2027-03-20"],["2027-04-24"]];
+const fmtDate=s=>{const d=new Date(s+"T08:00:00");return d.toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{day:"numeric",month:"long",year:"numeric"})};
+const byId={};SECS.forEach(s=>{byId[s]={};BANK[s].items.forEach(it=>byId[s][it.id]=it)});
+const catOf=(sec,c)=>L(BANK[sec].cats[c]);
+
+/* ---------- readiness ---------- */
+function readiness(sec){
+ const items=BANK[sec].items,st=S.stats[sec];let seen=0,ok=0;
+ items.forEach(it=>{const s=st[it.id];if(s){seen++;if(s.l)ok++}});
+ const acc=seen?ok/seen:0,cov=seen/items.length;
+ const ex=S.exams[sec].filter(e=>e.full).slice(-5);const mk=ex.length?Math.max(0,Math.min(1,Math.max(...ex.map(e=>e.score/e.max)))):0;
+ const accW=acc*Math.min(1,seen/40); // need some volume before accuracy counts fully
+ const r=Math.round(100*(.4*accW+.3*cov+.3*mk));
+ return {r,acc,cov,mk,seen,ok,total:items.length,unseen:items.length-seen,bad:seen-ok,hasMock:ex.length>0};
+}
+const lvl=r=>t("lv")[r<25?0:r<50?1:r<70?2:r<85?3:4];
+function daysLeft(){const d=new Date(TERMS[S.target][0]+"T08:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/864e5)}
+const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):(n%10===1&&n%100!==11?t("daysTo1"):(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?t("daysTo2"):t("daysTo"));
+
+/* ---------- routing ---------- */
+let RUN=null,TRAIN=null;const TCONF={};
+function route(){const h=location.hash.replace(/^#\/?/,"");const [sec,view]=h.split(/[-\/]/);
+ if(SECS.includes(sec))return {sec,view:["test","train","ref"].includes(view)?view:"train"};return {sec:"home"}}
+function go(h){if(location.hash!==h)location.hash=h;else render()}
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+function tabs(){const r=route();
+ $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a>`+SECS.map(s=>`<a href="#${s}" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
+function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":"Scio NPS 2027 – practice";
+ $("#lead").textContent=t("lead");$("#foot").textContent=t("foot");
+ document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
+ tabs();const r=route();const app=$("#app");
+ if(r.sec==="home"){app.innerHTML=homeView();bindHome();return}
+ const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["test","train","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
+ const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}</section>`;
+ app.innerHTML=head+sub+`<div id="view" style="display:flex;flex-direction:column;gap:20px"></div>`;
+ ({test:testView,train:trainView,ref:refView})[r.view](r.sec,$("#view"));
+}
+$("#langSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.v;save();render()});
+
+/* ---------- HOME ---------- */
+function homeView(){
+ const dl=daysLeft();const term=TERMS[S.target][0];
+ const cnt=dl>0?`<div class="count-hero"><span class="big">${dl}</span><span>${plural(dl)} · <b>${fmtDate(term)}</b></span></div>`:dl===0?`<p class="count-hero"><span class="big">0</span> ${t("examDay")}</p>`:`<p class="callout">${t("examPast")}</p>`;
+ const R=SECS.map(s=>[s,readiness(s)]);
+ const unseen=R.reduce((a,[,x])=>a+x.unseen,0);
+ const tiles=R.map(([s,x])=>`<a class="tile" href="#${s}-train" style="--c:${META[s].c}">
+   <div class="row between"><h3>${META[s].name}</h3><span class="small">${L(META[s].lang)}</span></div>
+   <div class="row" style="align-items:baseline;gap:8px"><span class="big">${x.r}</span><span class="small">/ 100</span><span class="lvl">${lvl(x.r)}</span></div>
+   <div class="mini" aria-hidden="true"><i style="width:${x.r}%"></i></div>
+   <span class="small">${t("acc")} ${Math.round(x.acc*100)}% · ${t("cov")} ${x.seen}/${x.total} · ${t("mock")} ${x.hasMock?Math.round(x.mk*100)+"%":"—"}</span></a>`).join("");
+ return `<section class="panel">
+  <div class="row between"><span class="label">${t("targetTerm")}</span><span class="small">${t("todayDone",S.days[today()]||0)}</span></div>
+  ${cnt}
+  ${dl>0&&unseen?`<p class="note">${t("perDay",Math.max(1,Math.ceil(unseen/dl)))}</p>`:""}
+ </section>
+ <section class="panel"><h2>${t("ready")}</h2><div class="tiles">${tiles}</div><p class="small">${t("readyHow")}</p></section>
+ <section class="panel"><h2>${t("terms")}</h2>
+  <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${S.target===i}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{weekday:"long"})}</span><b>${fmtDate(d)}</b>${i===2?`<span class="small">${S.lang==="ru"?"целевой срок":"target term"}</span>`:""}</button>`}).join("")}</div>
+  <p class="note">${t("termNote")}</p>
+  <div class="tw"><table><thead><tr><th>${S.lang==="ru"?"Тест":"Test"}</th><th>${S.lang==="ru"?"Время":"Time"}</th><th>${S.lang==="ru"?"Язык":"Language"}</th></tr></thead><tbody>
+   <tr><th>VŠP</th><td>85 ${S.lang==="ru"?"мин (35 + 50)":"min (35 + 50)"}</td><td>${S.lang==="ru"?"словацкий":"Slovak"}</td></tr>
+   <tr><th>MAT</th><td>90 ${S.lang==="ru"?"мин":"min"}</td><td>${S.lang==="ru"?"в SK — словацкий; английская версия — Scio CZ":"SK: Slovak; English version via Scio CZ"}</td></tr>
+   <tr><th>AJ</th><td>60 ${S.lang==="ru"?"мин":"min"}</td><td>${S.lang==="ru"?"английский":"English"}</td></tr></tbody></table></div>
+ </section>
+ ${rulesHTML()}
+ <section class="panel"><h2>${t("data")}</h2><div class="row"><button class="btn ghost sm" id="exp">${t("exp")}</button><label class="btn ghost sm" style="cursor:pointer">${t("imp")}<input type="file" id="imp" accept="application/json" hidden></label><button class="btn ghost sm" id="rst">${t("reset")}</button></div></section>`;
+}
+function bindHome(){
+ $("#terms").addEventListener("click",e=>{const b=e.target.closest(".date");if(!b)return;S.target=+b.dataset.i;save();render()});
+ $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="scio2027-progress-"+today()+".json";a.click()};
+ $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(d&&d.stats){Object.assign(S,d);save();render()}}catch(err){}})};
+ $("#rst").onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){localStorage.removeItem(KEY);location.reload();return}b.dataset.sure=1;b.textContent=t("resetSure")};
+}
+function rulesHTML(){const ru=S.lang==="ru";
+ const li=a=>"<ul class='rules'>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+ return `<section class="panel" id="rules"><h2>${t("rules")}</h2>
+ <h3>${ru?"Баллы":"Scoring"}</h3>${li(ru?["Верный ответ: <b>+1</b> балл.","Неверный ответ в задании с выбором: <b>−1/3</b> балла.","Без ответа: 0. Два отмеченных варианта считаются как без ответа.","В каждом задании с выбором ровно один верный вариант.","Двухчастные задания VŠP (аналогии из 2 частей): балл только если обе части верны; обе отмечены, но есть ошибка — −1/3; отмечена одна часть — 0.","Открытые вопросы в конце языковых тестов: за ошибку ничего не вычитается — всегда пиши ответ."]:["Correct answer: <b>+1</b> point.","Wrong answer in a multiple-choice task: <b>−1/3</b> point.","No answer: 0. Two marked options count as no answer.","Every multiple-choice task has exactly one correct option.","Two-part VŠP tasks: the point counts only if both parts are right; both marked with a mistake: −1/3; only one part marked: 0.","Open questions at the end of language tests: nothing is deducted for a wrong answer — always write something."])}
+ <h3>${ru?"Когда угадывать":"When to guess"}</h3>
+ <p class="note">${ru?"При 5 вариантах случайная догадка даёт в среднем 1/5 − 4/5·1/3 ≈ −0,07 балла, при 4 вариантах — ровно 0. Если ты уверенно исключила хотя бы один вариант, догадка уже выгодна. Совсем не знаешь — пропускай.":"With 5 options a blind guess is worth 1/5 − 4/5·1/3 ≈ −0.07 points on average; with 4 options exactly 0. Once you can confidently rule out at least one option, guessing pays off. If you have no idea, skip."}</p>
+ <h3>${ru?"Время":"Timing"}</h3>${li(ru?["VŠP — 85 мин в двух частях: 35 мин (вербальная) и 50 мин (аналитическая и числовая). Возвращаться к прошлой части или заглядывать в следующую запрещено.","MAT — 90 мин, есть чистые листы для черновика. Калькулятор, линейку и циркуль приносить нельзя.","AJ — 60 мин, аудирование звучит из колонок. Открытые ответы пиши заглавными печатными буквами.","За 5 минут до конца администратор предупреждает. Выйти можно только после окончания."]:["VŠP — 85 min in two parts: 35 min (verbal) and 50 min (analytical & numerical). Going back to a previous part or looking ahead is forbidden.","MAT — 90 min, blank sheets for notes are provided. No calculator, ruler or compasses.","AJ — 60 min, listening is played through speakers. Write open answers in block capitals.","The administrator warns 5 minutes before the end. You may leave only after the test ends."])}
+ <h3>${ru?"Бланк ответов":"Answer sheet"}</h3>${li(ru?["Отмечай ответы только в бланке, крестиком по диагоналям квадратика, не выходя за края.","Исправление: закрась весь квадратик целиком и поставь крестик в другом. Вернуть закрашенный ответ нельзя.","Пиши чёрным микромаркером (выдают) или яркой чёрной ручкой. Никаких других пометок в бланке."]:["Mark answers only on the answer sheet, with a cross along the square's diagonals, staying inside the edges.","To correct: fill the whole square and put a cross in another. A filled answer cannot be restored.","Use the black micro-marker provided or a bold black pen. No other marks on the sheet."])}
+ <h3>${ru?"Взять с собой / нельзя":"Bring / do not bring"}</h3>${li(ru?["Взять: удостоверение личности или паспорт (действительный!), запасной чёрный маркер или ручку, питьё без этикетки, резинку для волос — уши должны быть открыты весь экзамен.","Нельзя: телефон в руках (удаление сразу, даже за вибрацию — выключи до входа), любые часы, наушники, калькулятор (кроме химии), свои бумаги, книги, линейку и циркуль.","Приходи заранее: здание открывается не позже чем за 20 минут до начала, опоздавших не пускают.","Без действительного документа экзамен сдать дадут, но результат нельзя будет использовать при поступлении."]:["Bring: a valid ID card or passport, a spare black marker or pen, a drink without a label, a hair tie — both ears must stay visible.","Do not bring or use: your phone (instant removal, even for a vibration — switch it off before entering), any watch, earphones, a calculator (except chemistry), your own paper, books, ruler or compasses.","Arrive early: the building opens at least 20 minutes before the start; latecomers are not admitted.","Without a valid ID you may sit the exam, but the result cannot be used for admission."])}
+ <h3>${ru?"После экзамена":"After the exam"}</h3>${li(ru?["Вечером в день экзамена: задания и ключ ответов в личном профиле на scio.sk, можно подать замечания.","Через несколько дней: копии бланков и набранные баллы (2 дня на возражения).","До 14 дней: подробные результаты и перцентиль."]:["Evening of the exam day: the tasks and answer key in your profile on scio.sk; comments can be submitted.","A few days later: copies of answer sheets and raw scores (2 days for objections).","Within 14 days: detailed results and percentile."])}
+ <p class="small">${ru?"По памятке Scio для участников NPS 2026/2027. Полный текст — в личном профиле и на scio.sk.":"Based on Scio's NPS 2026/2027 participant guide. Full text in your profile and on scio.sk."}</p></section>`}
+
+/* ---------- question rendering ---------- */
+let VOICES=[];const synth=window.speechSynthesis;
+function loadVoices(){try{VOICES=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+let speaking=null;
+function playClip(id,btn,onEnd){const c=BANK.aj.clips.find(x=>x.id===id);if(!synth||!c){return false}
+ try{synth.cancel()}catch(e){}
+ const gb=VOICES.filter(v=>/GB/i.test(v.lang)),us=VOICES.filter(v=>/US/i.test(v.lang));const A=gb[0]||VOICES[0]||null;const Bv=us.find(v=>v!==A)||VOICES.find(v=>v!==A)||A;
+ speaking=id;if(btn){btn.disabled=true;btn.textContent=t("listening")}
+ c.l.forEach(([who,txt],i)=>{const u=new SpeechSynthesisUtterance(txt);u.lang=(who==="A"?A:Bv)?.lang||"en-GB";const v=who==="A"?A:Bv;if(v)u.voice=v;u.rate=.95;
+  if(i===c.l.length-1)u.onend=()=>{speaking=null;onEnd&&onEnd()};synth.speak(u)});return true}
+function clipBox(it,ctx){const c=BANK.aj.clips.find(x=>x.id===it.clip);const left=ctx.playsLeft;
+ const can=!!synth;const tr=c.l.map(([w,x])=>`<b>${w}:</b> ${x}`).join("<br>");
+ return `<div class="clip"><button class="btn sm" data-play="${c.id}" ${(!can||left===0)?"disabled":""}>▶ ${t("listen")}</button><span><b>${L(c.t)}</b>${left!=null?` <span class="small">· ${t("playsLeft",left)}</span>`:""}</span></div>
+  ${can?`${ctx.showTr?`<details class="pass"><summary>${t("showText")}</summary><p class="note" style="margin-top:6px">${tr}</p></details>`:""}`:`<p class="callout">${t("noTTS")}<br>${tr}</p>`}`}
+function passageBox(sec,it,open){const p=BANK[sec].passages[it.p];if(!p)return"";const body=(p.t?`<h3>${p.t}</h3>`:"")+p.text;
+ return `<div class="passage">${body}</div>`}
+/* order: array of original indices in display order */
+function mkOrder(it){if(!it.o)return null;if(it.fixed)return it.o.map((_,i)=>i);return shuffle(it.o.map((_,i)=>i))}
+function mkOrder2(it){return it.o2?it.o2.map((_,i)=>i):null}
+function optsHTML(it,st,reveal){ // st: {ord,ord2,ans}
+ if(!it.o){const v=st.ans||"";const g=reveal?(isRight(it,v)?"right":"wrong"):"";return `<div class="inrow"><input id="openIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t("typeAns")}" value="${v.replace(/"/g,"&quot;")}" class="${g}" ${reveal?"disabled":""}>${reveal?"":`<button class="btn" data-act="check">${t("check")}</button>`}</div>`}
+ if(it.o2){const col=(arr,ord,side,lets)=>`<div class="opts">${ord.map((oi,k)=>{const sel=st.ans&&st.ans[side]===oi;let cls=sel?"sel":"";if(reveal){if(oi===it.a[side])cls="right";else if(sel)cls="wrong"}return `<button class="opt ${cls}" data-side="${side}" data-o="${oi}" ${reveal?"disabled":""}><span class="k">${lets[k]}</span><span>${arr[oi]}</span></button>`}).join("")}</div>`;
+  return `<div class="opts two">${col(it.o,st.ord,0,LET)}${col(it.o2,st.ord2,1,LET2)}</div>`}
+ return `<div class="opts">${st.ord.map((oi,k)=>{const sel=st.ans===oi;let cls=sel?"sel":"";if(reveal){if(oi===it.a)cls="right";else if(sel)cls="wrong"}return `<button class="opt ${cls}" data-o="${oi}" ${reveal?"disabled":""}><span class="k">${LET[k]}</span><span>${it.o[oi]}</span></button>`}).join("")}</div>`}
+const norm=s=>String(s||"").trim().toUpperCase().replace(/[.!?,]+$/,"").replace(/\s+/g," ");
+function isRight(it,ans){if(!it.o)return it.ans.some(a=>norm(a)===norm(ans));if(it.o2)return !!ans&&ans[0]===it.a[0]&&ans[1]===it.a[1];return ans===it.a}
+function answeredQ(it,ans){if(!it.o)return !!norm(ans);if(it.o2)return !!ans&&ans[0]!=null&&ans[1]!=null;return ans!=null}
+function grade(it,ans){if(!answeredQ(it,ans))return 0;if(isRight(it,ans))return 1;return it.o?-1/3:0}
+function ansText(it,ans,ord,ord2){if(!answeredQ(it,ans))return t("noAns");if(!it.o)return norm(ans);if(it.o2)return `${it.o[ans[0]]} / ${it.o2[ans[1]]}`;return `${LET[ord?ord.indexOf(ans):ans]}) ${it.o[ans]}`}
+function rightText(it,ord){if(!it.o)return it.ans.join(" / ");if(it.o2)return `${it.o[it.a[0]]} / ${it.o2[it.a[1]]}`;return `${LET[ord?ord.indexOf(it.a):it.a]}) ${it.o[it.a]}`}
+const instr=(sec,it)=>{const k=INSTR[it.c];return k?`<p class="instr">${L(k)}${it.o2?" "+t("an2Note"):""}</p>`:""};
+
+/* ---------- TRAINER ---------- */
+function trainView(sec,el){
+ if(TRAIN&&TRAIN.sec===sec)return trainRun(el);
+ const cats=Object.keys(BANK[sec].cats);const conf=TCONF[sec]=TCONF[sec]||{cats:new Set(cats),src:"all",n:20};
+ const st=S.stats[sec];const items=BANK[sec].items;
+ const cnt=c=>items.filter(it=>it.c===c).length;
+ const pool=()=>items.filter(it=>conf.cats.has(it.c)&&(conf.src==="all"||(conf.src==="new"?!st[it.id]:(st[it.id]&&!st[it.id].l))));
+ const accRows=cats.map(c=>{const its=items.filter(it=>it.c===c);let s=0,k=0;its.forEach(it=>{const x=st[it.id];if(x){s++;if(x.l)k++}});return {c,s,k,n:its.length}});
+ el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
+  <div class="row between"><h2>${t("cats")}</h2><div class="row"><button class="linkbtn" id="allOn">${t("all")}</button><button class="linkbtn" id="allOff">${t("none")}</button></div></div>
+  <div class="chips" id="chips">${cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${conf.cats.has(c)}"><span class="dot"></span>${catOf(sec,c)} <span class="n">${cnt(c)}</span></button>`).join("")}</div>
+  <div class="row" style="gap:18px;align-items:flex-end">
+   <div style="display:flex;flex-direction:column;gap:6px"><span class="label">${t("src")}</span><div class="seg" id="srcSeg">${["all","new","bad"].map(v=>`<button data-v="${v}" aria-pressed="${conf.src===v}">${t("src"+v[0].toUpperCase()+v.slice(1))}</button>`).join("")}</div></div>
+   <div style="display:flex;flex-direction:column;gap:6px"><span class="label">${t("howMany")}</span><div class="seg" id="nSeg">${[10,20,50].map(v=>`<button data-v="${v}" aria-pressed="${conf.n===v}">${v}</button>`).join("")}</div></div>
+  </div>
+  <div class="row"><button class="btn" id="go">${t("start")}</button><span class="small" id="poolInfo"></span></div>
+  <p class="small">${t("keys")}</p></section>
+  <section class="panel"><h2>${t("stats")}</h2><div style="display:grid;gap:8px">${accRows.map(r=>`<div class="trow" style="--c:${META[sec].c}"><span>${catOf(sec,r.c)} <span class="small">· ${r.s}/${r.n}</span></span><div class="mini"><i style="width:${r.s?Math.round(100*r.k/r.s):0}%"></i></div><span class="pct">${r.s?Math.round(100*r.k/r.s)+"%":"—"}</span></div>`).join("")}</div></section>`;
+ const upd=()=>{$("#poolInfo").textContent=pool().length+" "+t("questions");$("#go").disabled=!pool().length};upd();
+ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;conf.cats.has(c)?conf.cats.delete(c):conf.cats.add(c);b.setAttribute("aria-pressed",conf.cats.has(c));upd()};
+ $("#allOn").onclick=()=>{cats.forEach(c=>conf.cats.add(c));trainView(sec,el)};$("#allOff").onclick=()=>{conf.cats.clear();trainView(sec,el)};
+ $("#srcSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;conf.src=b.dataset.v;trainView(sec,el)};
+ $("#nSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;conf.n=+b.dataset.v;trainView(sec,el)};
+ $("#go").onclick=()=>{let p=shuffle(pool());
+  // keep passage/clip groups together but don't exceed n by much
+  p=p.slice(0,conf.n);
+  TRAIN={sec,items:p.map(it=>({id:it.id,ord:mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),done:false})),i:0,ok:0};trainRun(el)};
+}
+function trainRun(el){const T=TRAIN,sec=T.sec;
+ if(T.i>=T.items.length)return trainEnd(el);
+ const s=T.items[T.i],it=byId[sec][s.id];
+ el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
+  <div class="bar"><i style="width:${100*T.i/T.items.length}%"></i></div>
+  <div class="qhead"><span class="tag"><span class="dot"></span>${catOf(sec,it.c)}</span><span class="count">${T.i+1} / ${T.items.length} · ✓ ${T.ok}</span></div>
+  ${instr(sec,it)}
+  ${it.p?passageBox(sec,it):""}
+  ${it.clip?clipBox(it,{playsLeft:null,showTr:s.done}):""}
+  <p class="question">${it.q}</p>
+  ${!it.o?`<p class="small">${t("openNote")}</p>`:""}
+  <div id="opts">${optsHTML(it,s,s.done)}</div>
+  <div id="fb">${s.done?fbHTML(it,s):""}</div>
+  <div class="actions"><button class="btn ghost sm" id="quit">${t("finish")}</button>${s.done?`<button class="btn" id="nx">${t("next")} →</button>`:""}</div></section>`;
+ const decide=()=>{s.done=true;const ok=isRight(it,s.ans);if(ok)T.ok++;record(sec,it.id,ok);trainRun(el);const n=$("#nx");n&&n.focus()};
+ $("#opts").onclick=e=>{const b=e.target.closest("button");if(!b||s.done)return;
+  if(b.dataset.act==="check"){s.ans=$("#openIn").value;if(!norm(s.ans))return;decide();return}
+  if(it.o2){s.ans[+b.dataset.side]=+b.dataset.o;if(s.ans[0]!=null&&s.ans[1]!=null)decide();else{$("#opts").innerHTML=optsHTML(it,s,false)}return}
+  s.ans=+b.dataset.o;decide()};
+ const inp=$("#openIn");if(inp&&!s.done){inp.focus();inp.onkeydown=e=>{if(e.key==="Enter"){s.ans=inp.value;if(norm(s.ans))decide()}}}
+ bindPlay(el,null);
+ $("#quit").onclick=()=>{T.items=T.items.slice(0,T.i+(s.done?1:0));T.i=T.items.length;trainRun(el)};
+ const nx=$("#nx");if(nx)nx.onclick=()=>{T.i++;trainRun(el);window.scrollTo({top:$("#view").offsetTop-60})};
+}
+function fbHTML(it,s){const ok=isRight(it,s.ans);return `<div class="fb ${ok?"ok":"bad"}"><b class="h">${ok?t("right"):t("wrong")}</b>${ok?"":`<span>${t("corrAns")}: <b>${rightText(it,s.ord)}</b></span>`}<span>${L(it.e)}</span></div>`}
+function trainEnd(el){const T=TRAIN,sec=T.sec;const n=T.items.length;
+ const byc={};T.items.forEach(s=>{const it=byId[sec][s.id];const b=byc[it.c]=byc[it.c]||{n:0,k:0};b.n++;if(isRight(it,s.ans))b.k++});
+ const weak=Object.entries(byc).filter(([,b])=>b.k/b.n<.6).map(([c])=>catOf(sec,c));
+ el.innerHTML=`<section class="panel" style="--c:${META[sec].c}"><span class="label">${t("trainDone")}</span><div class="score">${T.ok} / ${n}</div>
+  ${weak.length?`<p>${t("weak")}: <b>${weak.join(", ")}</b></p>`:""}
+  <div class="row"><button class="btn" id="ag">${t("again")}</button><button class="btn ghost" id="bk">${t("toStart")}</button></div></section>
+  <section class="panel"><h2>${t("review")}</h2><ul class="mist">${T.items.map(s=>{const it=byId[sec][s.id];const ok=isRight(it,s.ans);return `<li class="${ok?"ok":"bad"}"><span class="q">${it.q}</span>${ok?"":`<span class="yours">${t("yourAns")}: ${ansText(it,s.ans,s.ord)}</span>`}<span class="corr">${t("corrAns")}: ${rightText(it,s.ord)}</span><span class="ex">${L(it.e)}</span></li>`}).join("")}</ul></section>`;
+ $("#ag").onclick=()=>{TRAIN=null;trainView(sec,el);$("#go")&&$("#go").click()};
+ $("#bk").onclick=()=>{TRAIN=null;trainView(sec,el)};
+}
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT"||e.altKey||e.ctrlKey||e.metaKey)return;const r=route();if(r.sec==="home")return;
+ if(r.view==="train"&&TRAIN&&TRAIN.sec===r.sec){const s=TRAIN.items[TRAIN.i];if(!s)return;
+  if(e.key==="Enter"&&s.done){e.preventDefault();$("#nx")&&$("#nx").click();return}
+  const k=parseInt(e.key,10);if(k>=1&&k<=5&&!s.done){const btns=[...document.querySelectorAll('#opts .opt[data-side="0"],#opts .opt:not([data-side])')];btns[k-1]&&btns[k-1].click()}}
+ if(r.view==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done&&!RUN.brk){const k=parseInt(e.key,10);if(k>=1&&k<=5){const btns=[...document.querySelectorAll('#opts .opt:not([data-side])')];btns[k-1]&&btns[k-1].click()}
+  if(e.key==="ArrowRight")$("#tnx")&&$("#tnx").click();if(e.key==="ArrowLeft")$("#tpv")&&$("#tpv").click()}
+});
+function bindPlay(el,ctx){el.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
+ if(ctx){const k=b.dataset.play;if((ctx.plays[k]||0)>=2)return;ctx.plays[k]=(ctx.plays[k]||0)+1}
+ playClip(b.dataset.play,b,()=>{b.disabled=ctx?(ctx.plays[b.dataset.play]>=2):false;b.textContent="▶ "+t("listen")})})}
+
+/* ---------- TEST ---------- */
+function sample(sec,arr,n){const st=S.stats[sec];return arr.map(it=>[it,(st[it.id]?1:0)+Math.random()*.95]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
+function groupSample(sec,arr,key,minQ){const g={};arr.forEach(it=>{if(it[key])(g[it[key]]=g[it[key]]||[]).push(it)});const ks=shuffle(Object.keys(g));const out=[];for(const k of ks){if(out.length>=minQ)break;out.push(...g[k])}return out}
+function buildTest(sec,mini){const items=BANK[sec].items;const f=c=>items.filter(it=>it.c===c);const m=mini?1/3:1;const r=x=>Math.max(1,Math.round(x*m));
+ if(sec==="vsp"){
+  const txt=groupSample(sec,items.filter(it=>it.c==="txt"),"p",mini?3:7);
+  const p1=[...sample(sec,f("syn"),r(4)),...sample(sec,f("ant"),r(3)),...sample(sec,f("an"),r(4)),...sample(sec,f("an2"),r(2)),...sample(sec,f("dop"),r(4)),...txt];
+  const grpA=groupSample(sec,items.filter(it=>it.c==="ord"&&it.p),"p",mini?0:3);const tab=groupSample(sec,f("tab"),"p",mini?0:3);
+  const p2=[...sample(sec,f("log"),r(3)),...sample(sec,f("seq"),r(5)),...sample(sec,f("cod"),r(3)),...sample(sec,items.filter(it=>it.c==="ord"&&!it.p),r(2)),...grpA,
+   ...sample(sec,f("num"),r(7)),...sample(sec,f("cmp"),r(4)),...sample(sec,f("suf"),r(3)),...tab];
+  return [{name:L(META.vsp.parts)[0],ids:p1.map(x=>x.id),min:Math.round(35*m)},{name:L(META.vsp.parts)[1],ids:p2.map(x=>x.id),min:Math.round(50*m)}]}
+ if(sec==="mat"){const cats=Object.keys(BANK.mat.cats);const ids=cats.flatMap(c=>sample(sec,f(c),mini?1:3)).map(x=>x.id);return [{name:L(META.mat.parts)[0].replace("30",ids.length).replace("90",Math.round(90*m)),ids,min:Math.round(90*m)}]}
+ const lis=groupSample(sec,f("listen"),"clip",mini?2:6),rd=groupSample(sec,f("read"),"p",mini?4:10);
+ const ids=[...lis,...rd,...sample(sec,f("vocab"),r(8)),...sample(sec,f("gram"),r(12)),...sample(sec,f("open"),r(8))].map(x=>x.id);
+ return [{name:S.lang==="ru"?"Английский язык":"English",ids,min:Math.round(60*m)}]}
+function startTest(sec,mini){const parts=buildTest(sec,mini);const st={};parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id];st[id]={ord:mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),flag:false}}));
+ RUN={sec,mini,parts,pi:0,i:0,st,end:Date.now()+parts[0].min*60e3,done:false,plays:{},started:Date.now()};render()}
+let TICK=null;
+function testView(sec,el){clearInterval(TICK);
+ if(RUN&&RUN.sec===sec&&!RUN.done)return RUN.brk?partBreak(el):testRun(el);
+ if(RUN&&RUN.sec===sec&&RUN.done)return testResult(el);
+ const other=RUN&&!RUN.done&&RUN.sec!==sec;
+ const hist=S.exams[sec].slice().reverse();
+ el.innerHTML=`${other?`<p class="callout">${t("running")}: ${META[RUN.sec].name}. <a href="#${RUN.sec}-test">${t("resume")}</a></p>`:""}
+ <section class="panel" style="--c:${META[sec].c}"><div class="tiles">
+  <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="full"><h3>${t("fullTest")}</h3><span class="small">${L(META[sec].parts).join(" · ")}</span><span class="small">${t("fullDesc")}</span></button>
+  <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="mini"><h3>${t("miniTest")}</h3><span class="small">${t("miniDesc")}</span></button></div>
+  ${sec==="aj"?`<p class="small">${t("ttsHint")}</p>`:""}</section>
+ <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB")}</td><td>${h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
+ el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(other&&!b.dataset.sure){b.dataset.sure=1;b.querySelector(".small:last-child").textContent=t("sure");return}startTest(sec,b.dataset.mode==="mini")});
+}
+function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[R.i],it=byId[sec][id],s=R.st[id];
+ const nAns=part.ids.filter(x=>answeredQ(byId[sec][x],R.st[x].ans)).length;const last=R.pi===R.parts.length-1;
+ el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
+  <div class="qhead"><span class="label">${R.parts.length>1?`${t("part")} ${R.pi+1} ${t("of")} ${R.parts.length} · `:""}${part.name}</span><span class="row" style="gap:10px"><span class="count">${nAns}/${part.ids.length} ${t("answered")}</span><span class="timer" id="tm">${fmtT(R.end-Date.now())}</span></span></div>
+  <div class="bar"><i style="width:${100*(R.i+1)/part.ids.length}%"></i></div>
+  <div class="qhead"><span class="tag"><span class="dot"></span>${R.i+1}. ${catOf(sec,it.c)}</span><span class="row" style="gap:6px"><button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
+  ${instr(sec,it)}
+  ${it.p?passageBox(sec,it):""}
+  ${it.clip?clipBox(it,{playsLeft:2-(R.plays[it.clip]||0),showTr:false}):""}
+  <p class="question">${it.q}</p>
+  ${!it.o?`<p class="small">${t("openNote")}</p>`:""}
+  <div id="opts">${optsHTML(it,s,false).replace(/<button class="btn" data-act="check">.*?<\/button>/,"")}</div>
+  <div class="actions"><button class="btn ghost" id="tpv" ${R.i===0?"disabled":""}>← ${t("prev")}</button><button class="btn" id="tnx" ${R.i===part.ids.length-1?"disabled":""}>${t("next")} →</button></div>
+ </section>
+ <section class="panel"><div class="sheet" id="sheet">${part.ids.map((x,k)=>{const q=byId[sec][x],ss=R.st[x];return `<button data-k="${k}" class="${answeredQ(q,ss.ans)?"ans":""} ${k===R.i?"cur":""} ${ss.flag?"flag":""}">${k+1}</button>`}).join("")}</div>
+  <div class="row between"><button class="btn ghost sm" id="tab">${t("abandon")}</button><button class="btn sm" id="tend">${last?t("endTest"):t("endPart")}</button></div></section>`;
+ const re=()=>testRun(el);
+ $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;if(it.o2){const sd=+b.dataset.side;s.ans[sd]=s.ans[sd]===+b.dataset.o?null:+b.dataset.o}else s.ans=s.ans===+b.dataset.o?null:+b.dataset.o;re()};
+ const inp=$("#openIn");if(inp){inp.oninput=()=>{s.ans=inp.value;const b=document.querySelector(`#sheet [data-k="${R.i}"]`);b&&b.classList.toggle("ans",!!norm(inp.value))};inp.onkeydown=e=>{if(e.key==="Enter")$("#tnx").click()}}
+ $("#tfl").onclick=()=>{s.flag=!s.flag;re()};const cl=$("#tcl");if(cl)cl.onclick=()=>{s.ans=it.o2?[null,null]:null;re()};
+ $("#tpv").onclick=()=>{if(R.i>0){R.i--;re()}};$("#tnx").onclick=()=>{if(R.i<part.ids.length-1){R.i++;re()}};
+ $("#sheet").onclick=e=>{const b=e.target.closest("button");if(!b)return;R.i=+b.dataset.k;re()};
+ $("#tend").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}endPart(el)};
+ $("#tab").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}RUN=null;clearInterval(TICK);try{synth&&synth.cancel()}catch(x){}render()};
+ bindPlay(el,R);
+ clearInterval(TICK);TICK=setInterval(()=>{const left=R.end-Date.now();const tm=$("#tm");if(tm){tm.textContent=fmtT(left);tm.classList.toggle("low",left<5*60e3)}if(left<=0){clearInterval(TICK);endPart(el,true)}},500);
+}
+function endPart(el,timeout){const R=RUN;clearInterval(TICK);try{synth&&synth.cancel()}catch(e){}
+ R.flash=timeout?t("timeUp"):"";
+ if(R.pi<R.parts.length-1){R.brk=true;return partBreak(el)}
+ finishTest(el)}
+function partBreak(el){const R=RUN;el.innerHTML=`<section class="panel" style="--c:${META[R.sec].c}">${R.flash?`<p class="callout">${R.flash}</p>`:""}<p>${t("partBreak")}</p><h2>${t("part")} ${R.pi+2}: ${R.parts[R.pi+1].name}</h2><div class="row"><button class="btn" id="np">${t("nextPart")} →</button></div></section>`;
+ $("#np").onclick=()=>{R.brk=false;R.pi++;R.i=0;R.end=Date.now()+R.parts[R.pi].min*60e3;R.flash="";testRun(el)}}
+function finishTest(el){const R=RUN,sec=R.sec;let score=0,max=0;
+ R.parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id],s=R.st[id];const g=grade(it,s.ans);score+=g;max++;if(answeredQ(it,s.ans))record(sec,id,isRight(it,s.ans))}));
+ S.exams[sec].push({d:Date.now(),full:!R.mini,score:Math.round(score*100)/100,max});save();
+ R.done=true;R.score=score;R.max=max;R.filter="bad";testResult(el)}
+function testResult(el){const R=RUN,sec=R.sec;const all=R.parts.flatMap(p=>p.ids);
+ let ok=0,bad=0,skip=0;const byc={};
+ all.forEach(id=>{const it=byId[sec][id],s=R.st[id];const a=answeredQ(it,s.ans),r=a&&isRight(it,s.ans);if(r)ok++;else if(a)bad++;else skip++;const b=byc[it.c]=byc[it.c]||{n:0,k:0};b.n++;if(r)b.k++});
+ const f=R.filter||"bad";
+ const list=all.map((id,n)=>({id,n,it:byId[sec][id],s:R.st[id]})).filter(x=>{const r=answeredQ(x.it,x.s.ans)&&isRight(x.it,x.s.ans);return f==="all"||(f==="bad"?!r:r)});
+ el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">${R.flash?`<p class="callout">${R.flash}</p>`:""}<span class="label">${t("result")} · ${R.mini?t("miniTest"):t("fullTest")}</span>
+  <div class="row" style="align-items:baseline;gap:10px"><span class="score">${pts(R.score)}</span><span>/ ${R.max} ${t("points")} · ${Math.round(100*Math.max(0,R.score)/R.max)}%</span></div>
+  <p>✓ ${ok} ${t("okN")} · ✗ ${bad} ${t("badN")} · ○ ${skip} ${t("skipN")}</p>
+  <h3>${t("byCat")}</h3><div style="display:grid;gap:8px">${Object.entries(byc).map(([c,b])=>`<div class="trow" style="--c:${META[sec].c}"><span>${catOf(sec,c)} <span class="small">· ${b.k}/${b.n}</span></span><div class="mini"><i style="width:${Math.round(100*b.k/b.n)}%"></i></div><span class="pct">${Math.round(100*b.k/b.n)}%</span></div>`).join("")}</div>
+  <div class="row"><button class="btn" id="nt">${t("again")}</button></div></section>
+ <section class="panel"><div class="row between"><h2>${t("review")}</h2><div class="seg" id="flt">${["bad","all","ok"].map(v=>`<button data-v="${v}" aria-pressed="${f===v}">${t(v==="bad"?"filtBad":v==="all"?"filtAll":"filtOk")}</button>`).join("")}</div></div>
+  <ul class="mist">${list.map(x=>{const it=x.it,s=x.s;const a=answeredQ(it,s.ans),r=a&&isRight(it,s.ans);return `<li class="${r?"ok":"bad"}"><span class="small">№ ${x.n+1} · ${catOf(sec,it.c)}</span>${it.p?`<details class="pass"><summary>${BANK[sec].passages[it.p].t||"Text"}</summary><div class="passage">${BANK[sec].passages[it.p].text}</div></details>`:""}<span class="q">${it.q}</span>${r?"":`<span class="yours">${t("yourAns")}: ${ansText(it,s.ans,s.ord)}</span>`}<span class="corr">${t("corrAns")}: ${rightText(it,s.ord)}</span><span class="ex">${L(it.e)}</span></li>`}).join("")}</ul></section>`;
+ $("#flt").onclick=e=>{const b=e.target.closest("button");if(!b)return;R.filter=b.dataset.v;testResult(el)};
+ $("#nt").onclick=()=>{RUN=null;render()};
+}
+window.addEventListener("beforeunload",e=>{if(RUN&&!RUN.done){e.preventDefault();e.returnValue=""}});
+
+/* ---------- REFERENCE ---------- */
+function refView(sec,el){const R=window.REF[sec];
+ el.innerHTML=`<section class="panel"><nav class="toc">${R.map((x,i)=>`<a href="#" data-to="r${i}">${L(x.t)}</a>`).join("")}</nav></section>`+
+  R.map((x,i)=>`<section class="panel ref" id="r${i}"><h2>${L(x.t)}</h2>${typeof x.b==="function"?x.b():L(x.b)}</section>`).join("");
+ el.querySelector(".toc").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.dataset.to).scrollIntoView({behavior:"smooth"})};
+ const gi=$("#glossQ");if(gi){const draw=()=>{const q=gi.value.trim().toLowerCase();const rows=BANK.mat.glossary.filter(w=>!q||w.slice(1).join(" ").toLowerCase().includes(q));let prev="";
+  $("#glossT").innerHTML=rows.map(w=>{const g=w[0]!==prev?`<tr><th colspan="3" class="label" style="padding-top:14px">${w[0]}</th></tr>`:"";prev=w[0];return g+`<tr><td><b>${w[1]}</b></td><td>${w[2]}</td><td>${S.lang==="ru"?w[3]:""}</td></tr>`}).join("")};gi.oninput=draw;draw()}
+}
+
+/* ---------- boot ---------- */
+if(!location.hash)history.replaceState(null,"","#home");
+render();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
