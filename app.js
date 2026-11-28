@@ -12,7 +12,7 @@ const pts=x=>{const r=Math.round(x*100)/100;return S.lang!=="en"?String(r).repla
 const KEY="scio2027";
 const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
   return Object.assign({lang:"ru",target:2,stats:{vsp:{},mat:{},aj:{}},exams:{vsp:[],mat:[],aj:[]},days:{},les:{}},d)})();
-S.les=S.les||{};
+S.les=S.les||{};S.steps=S.steps||{};
 SECS.forEach(s=>{S.stats[s]=S.stats[s]||{};S.exams[s]=S.exams[s]||[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -20,7 +20,7 @@ function record(sec,id,ok){const st=S.stats[sec][id]||{n:0,k:0};st.n++;if(ok)st.
 
 /* ---------- i18n ---------- */
 const I={
-ru:{lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика (на словацком и на английском) и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
+ru:{uni:"Поступление",uniLead:"Сроки, документы и статусы по факультетам. Отметки сохраняются в этом браузере.",allSteps:"Все шаги",programs:"Программы",facts:"Условия приёма",links:"Ссылки",stepsH:"Что сделать",doneMark:"сделано / отправлено",notDone:"не сделано",overdue:"срок прошёл",approx:"примерно",myScio:"Мои экзамены Scio",nextExam:"до ближайшего экзамена",checklist:"Чеклист поступления",openAll:"Все шаги и вузы",doneOf:(a,b)=>`сделано ${a} из ${b}`,examIn:n=>n>0?`через ${n} дн.`:n===0?"сегодня":"прошёл",planWhy:"Почему такие даты: запасной вариант (VŠP 20.2, MAT 20.3, AJ 24.4) не подходит. EUBA засчитывает Scio без экзамена, только если результаты VŠP и AJ придут до 1.5.2027, а перцентиль за срок 24.4 Scio присылает примерно через 2 недели, уже после этой даты. FMFI срок 24.4 принимает, поэтому MAT при необходимости можно пересдать 24.4.",noLetters:"Мотивационное письмо и рекомендации эти факультеты для бакалавриата не требуют (по их сайтам на 28.11.2026). Главное — Scio, e-prihláška, оплата и документы об образовании.",checked:"Данные с сайтов факультетов, проверено 28.11.2026. Перед подачей перепроверь по ссылкам.",fac:"Факультет",need:"Нужен Scio",appBy:"Заявление до",pctShort:"ориентир перцентиля",plan:"мест",lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика (на словацком и на английском) и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
  home:"Главная",learn:"С нуля",test:"Тест",train:"Тренажёр",ref:"Справочник",hint:"Подсказка",lessonOpen:"Урок",checkSelf:n=>`Проверь себя: ${n} базовых вопросов`,level:"Уровень",lvlAll:"все",lvlBase:"базовые",startZero:"Начни с нуля",startZeroNote:"Уроки разжёвывают основы с самого начала: проценты, дроби, степени, корни, порядок действий, логику, базовую грамматику. После каждого урока — короткая проверка из простых вопросов.",lesDone:(a,b)=>`пройдено уроков: ${a} из ${b}`,baseScore:(a,b)=>`базовые: ${a}/${b}`,read:"прочитан",markRead:"Отметить как прочитанный",learnIntro:"Иди по урокам сверху вниз. Прочитай урок, потом нажми «Проверь себя». Кнопка «!» у любого вопроса даёт подсказку и сам урок.",
  foot:"Задания оригинальные, составлены для тренировки, не взяты из тестов Scio. Прогресс хранится только в этом браузере.",
  daysTo:"дней до экзамена",daysTo1:"день до экзамена",daysTo2:"дня до экзамена",examDay:"Сегодня экзамен. Удачи!",examPast:"Этот срок уже прошёл, выбери следующий.",
@@ -47,7 +47,7 @@ ru:{lead:"Подготовка к Национальным сравнитель�
  an2Note:"Задание из двух частей: выбери по одному варианту в каждой колонке. Балл только за обе верные.",
  matLang:"В Словакии MAT сдаётся только на словацком (это раздел MAT SK). Английская версия есть у Scio в Чехии и принимается отдельными вузами — проверь, какой язык нужен твоему вузу.",
  ttsHint:"Аудио озвучивается голосом браузера (английский). На экзамене запись звучит из колонок."},
-en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics (in Slovak and in English) and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
+en:{uni:"Admissions",uniLead:"Deadlines, documents and status for each faculty. Your ticks are saved in this browser.",allSteps:"All steps",programs:"Programmes",facts:"Admission rules",links:"Links",stepsH:"To do",doneMark:"done / sent",notDone:"not done",overdue:"overdue",approx:"approx.",myScio:"My Scio exams",nextExam:"to the next exam",checklist:"Admission checklist",openAll:"All steps and faculties",doneOf:(a,b)=>`${a} of ${b} done`,examIn:n=>n>0?`in ${n} days`:n===0?"today":"done",planWhy:"Why these dates: the backup plan (VŠP 20.2, MAT 20.3, AJ 24.4) does not work. EUBA waives its exam only if VŠP and AJ results arrive by 1.5.2027, and Scio sends the percentile for the 24.4 term about 2 weeks later, after that date. FMFI does accept 24.4, so MAT can be retaken on 24.4 if needed.",noLetters:"These faculties do not ask for a motivation letter or references for bachelor study (per their websites on 28.11.2026). What matters is Scio, the e-application, the fee and your school documents.",checked:"From the faculty websites, checked 28.11.2026. Double-check via the links before applying.",fac:"Faculty",need:"Scio needed",appBy:"Apply by",pctShort:"percentile guide",plan:"places",lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics (in Slovak and in English) and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
  home:"Home",learn:"From zero",test:"Test",train:"Trainer",ref:"Reference",hint:"Hint",lessonOpen:"Lesson",checkSelf:n=>`Check yourself: ${n} starter questions`,level:"Level",lvlAll:"all",lvlBase:"starter",startZero:"Start from zero",startZeroNote:"Lessons explain the basics from the very beginning: percentages, fractions, powers, roots, order of operations, logic, basic grammar. Each lesson ends with a short check of easy questions.",lesDone:(a,b)=>`lessons done: ${a} of ${b}`,baseScore:(a,b)=>`starter: ${a}/${b}`,read:"read",markRead:"Mark as read",learnIntro:"Work through the lessons top to bottom. Read a lesson, then press \"Check yourself\". The \"!\" button on any question gives a hint and the lesson itself.",
  foot:"All tasks are original practice items, not taken from Scio tests. Progress is stored only in this browser.",
  daysTo:"days to the exam",daysTo1:"day to the exam",daysTo2:"days to the exam",examDay:"Exam day today. Good luck!",examPast:"This term has passed; pick the next one.",
@@ -74,7 +74,7 @@ en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics (
  an2Note:"Two-part task: pick one option in each column. The point counts only if both are right.",
  matLang:"In Slovakia MAT is offered only in Slovak (see the MAT SK section). Scio offers an English version in the Czech Republic, accepted by some universities — check which language your university needs.",
  ttsHint:"Audio is read by your browser's English voice. In the exam the recording is played through speakers."},
-sk:{lead:"Príprava na Národné porovnávacie skúšky Scio: VŠP, matematika (po slovensky aj po anglicky) a anglický jazyk. Testy vo formáte skúšky, trenažér s vysvetleniami, prehľad učiva a sledovanie pokroku.",
+sk:{uni:"Prijímačky",uniLead:"Termíny, doklady a stav pre každú fakultu. Označenia sa ukladajú v tomto prehliadači.",allSteps:"Všetky kroky",programs:"Programy",facts:"Podmienky prijatia",links:"Odkazy",stepsH:"Čo treba urobiť",doneMark:"hotové / odoslané",notDone:"nehotové",overdue:"po termíne",approx:"približne",myScio:"Moje skúšky Scio",nextExam:"do najbližšej skúšky",checklist:"Kontrolný zoznam prijímačiek",openAll:"Všetky kroky a fakulty",doneOf:(a,b)=>`hotové ${a} z ${b}`,examIn:n=>n>0?`o ${n} dní`:n===0?"dnes":"prebehla",planWhy:"Prečo tieto termíny: náhradný plán (VŠP 20.2, MAT 20.3, AJ 24.4) nevyhovuje. EUBA uzná Scio namiesto skúšky, len ak výsledky VŠP a AJ prídu do 1.5.2027, a percentil za termín 24.4 posiela Scio asi o 2 týždne, teda po tomto dátume. FMFI termín 24.4 uznáva, takže MAT môžeš v prípade potreby zopakovať 24.4.",noLetters:"Motivačný list ani odporúčania tieto fakulty na bakalárske štúdium nežiadajú (podľa ich webov k 28.11.2026). Rozhoduje Scio, e-prihláška, poplatok a doklady o vzdelaní.",checked:"Údaje z webov fakúlt, overené 28.11.2026. Pred podaním si ich over cez odkazy.",fac:"Fakulta",need:"Potrebný Scio",appBy:"Prihláška do",pctShort:"orientačný percentil",plan:"miest",lead:"Príprava na Národné porovnávacie skúšky Scio: VŠP, matematika (po slovensky aj po anglicky) a anglický jazyk. Testy vo formáte skúšky, trenažér s vysvetleniami, prehľad učiva a sledovanie pokroku.",
  home:"Domov",learn:"Od nuly",test:"Test",train:"Trenažér",ref:"Prehľad",hint:"Nápoveda",lessonOpen:"Lekcia",checkSelf:n=>`Over sa: ${n} základných otázok`,level:"Úroveň",lvlAll:"všetky",lvlBase:"základné",startZero:"Začni od nuly",startZeroNote:"Lekcie vysvetľujú základy úplne od začiatku: percentá, zlomky, mocniny, odmocniny, poradie operácií, logiku, základnú gramatiku. Každá lekcia končí krátkou kontrolou z ľahkých otázok.",lesDone:(a,b)=>`prečítané lekcie: ${a} z ${b}`,baseScore:(a,b)=>`základné: ${a}/${b}`,read:"prečítané",markRead:"Označiť ako prečítané",learnIntro:"Prechádzaj lekcie zhora nadol. Prečítaj lekciu a potom stlač „Over sa“. Tlačidlo „!“ pri každej otázke ukáže nápovedu aj samotnú lekciu.",
  foot:"Všetky úlohy sú pôvodné cvičné úlohy, nie sú prevzaté z testov Scio. Pokrok sa ukladá len v tomto prehliadači.",
  daysTo:"dní do skúšky",daysTo1:"deň do skúšky",daysTo2:"dni do skúšky",examDay:"Dnes je skúška. Veľa šťastia!",examPast:"Tento termín už prebehol, vyber si ďalší.",
@@ -164,16 +164,18 @@ const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):S.lang==="sk"?(n=
 /* ---------- routing ---------- */
 let RUN=null,TRAIN=null;const TCONF={};
 function route(){const h=location.hash.replace(/^#\/?/,"");const [sec,view]=h.split(/[-\/]/);
+ if(sec==="uni")return {sec:"uni",view:view||"all"};
  if(SECS.includes(sec))return {sec,view:["learn","test","train","ref"].includes(view)?view:"learn",les:h.split("/")[1]};return {sec:"home"}}
 function go(h){if(location.hash!==h)location.hash=h;else render()}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 function tabs(){const r=route();
- $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a>`+SECS.map(s=>`<a href="#${s}-learn" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
+ $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a><a href="#uni" style="--c:var(--accent)" aria-selected="${r.sec==="uni"}">${t("uni")}</a>`+SECS.map(s=>`<a href="#${s}-learn" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
 function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":S.lang==="sk"?"Scio NPS 2027 – trenažér":"Scio NPS 2027 – practice";
  $("#lead").textContent=t("lead");$("#foot").textContent=t("foot");
  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
  tabs();const r=route();const app=$("#app");
  if(r.sec==="home"){app.innerHTML=homeView();bindHome();return}
+ if(r.sec==="uni"){app.innerHTML=uniView(r.view);bindSteps(app);return}
  const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["learn","train","test","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
  const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}${S.lang==="sk"?`<p class="small">${t("fallback")}</p>`:""}</section>`;
  app.innerHTML=head+sub+`<div id="view" style="display:flex;flex-direction:column;gap:20px"></div>`;
@@ -181,27 +183,59 @@ function render(){document.documentElement.lang=S.lang;document.title=S.lang==="
 }
 $("#langSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.v;save();render()});
 
+/* ---------- ADMISSIONS ---------- */
+const dTo=d=>{const x=new Date(d+"T08:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.round((x-n)/864e5)};
+const shortD=d=>new Date(d+"T08:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
+function stepRow(st){const done=S.steps[st.id];const late=!done&&dTo(st.d)<0;const fac=(window.UNIS.find(u=>u.id===st.f)||{}).short||(st.f==="scio"?"Scio":"");
+ return `<li class="step ${done?"done":""} ${late?"late":""}"><button class="chk" data-step="${st.id}" aria-pressed="${!!done}" title="${done?t("doneMark"):t("notDone")}">${done?"✓":""}</button>
+  <div class="sbody"><div class="smeta"><b>${st.ap?"≈ ":""}${shortD(st.d)}</b>${fac?` · <span class="ftag">${fac}</span>`:""}${late?` · <span class="lt">${t("overdue")}</span>`:""}${done?` · ${t("doneMark")} ${new Date(done).toLocaleDateString(LOC())}`:""}</div>
+  <span>${L(st.t)}</span>${st.n?`<span class="small">${L(st.n)}</span>`:""}${st.u?` <a class="small" href="${st.u}" target="_blank" rel="noopener">${st.u.replace(/^https?:\/\/|mailto:/,"").replace(/\/$/,"").slice(0,48)} ↗</a>`:""}</div></li>`}
+function bindSteps(el){el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const id=b.dataset.step;if(S.steps[id])delete S.steps[id];else S.steps[id]=Date.now();save();render()})}
+const sortSteps=a=>a.slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
+function checklistHome(){const all=window.STEPS;const n=all.filter(s=>S.steps[s.id]).length;const open=sortSteps(all.filter(s=>!S.steps[s.id])).slice(0,6);
+ return `<section class="panel"><div class="row between"><h2>${t("checklist")}</h2><span class="small">${t("doneOf",n,all.length)}</span></div><div class="mini"><i style="width:${100*n/all.length}%"></i></div>
+  <ul class="steps">${open.map(stepRow).join("")}</ul><a class="btn ghost sm" href="#uni">${t("openAll")} →</a></section>`}
+const stepsFor=id=>window.STEPS.filter(s=>s.f===id||s.f==="all"||(s.f==="scio"&&(id==="fmfi"?["reg2","mat","cons"]:["reg1","reg3","vsp","aj","cons"]).includes(s.id))||(id!=="fmfi"&&["euba-scio","euba-exam"].includes(s.id)));
+function uniView(v){const U=window.UNIS;const u=U.find(x=>x.id===v);
+ const nav=`<nav class="subnav" style="--c:var(--accent)"><a href="#uni" ${!u?'aria-current="page"':""}>${t("allSteps")}</a>${U.map(x=>`<a href="#uni-${x.id}" ${u===x?'aria-current="page"':""}>${x.short}</a>`).join("")}</nav>`;
+ const head=`<section class="panel" style="gap:8px"><h2>${t("uni")}</h2><p class="note">${t("uniLead")}</p><p class="small">${t("checked")}</p></section>`;
+ if(!u){const all=window.STEPS;const n=all.filter(s=>S.steps[s.id]).length;
+  const ov=`<section class="panel"><div class="tw"><table><thead><tr><th>${t("fac")}</th><th>${t("programs")}</th><th>${t("need")}</th><th>${t("appBy")}</th></tr></thead><tbody>
+   <tr><th><a href="#uni-fmfi">FMFI UK</a></th><td>${U[0].progs.map(p=>p.n).join(", ")}</td><td>MAT SK</td><td>${fmtDate("2027-03-31")}</td></tr>
+   <tr><th><a href="#uni-fhi">FHI EUBA</a></th><td>${U[1].progs.map(p=>p.n).join(", ")}</td><td>VŠP + AJ (60+)</td><td>${fmtDate("2027-04-30")}</td></tr>
+   <tr><th><a href="#uni-fpm">FPM EUBA</a></th><td>${U[2].progs.map(p=>p.n).join(", ")}</td><td>VŠP + AJ (60+)</td><td>${fmtDate("2027-04-30")}</td></tr></tbody></table></div>
+   <p class="note">${t("planWhy")}</p><p class="note">${t("noLetters")}</p></section>`;
+  return head+nav+ov+`<section class="panel"><div class="row between"><h2>${t("stepsH")}</h2><span class="small">${t("doneOf",n,all.length)}</span></div><div class="mini"><i style="width:${100*n/all.length}%"></i></div><ul class="steps">${sortSteps(all).map(stepRow).join("")}</ul></section>`}
+ const st=sortSteps(stepsFor(u.id));
+ return head+nav+`<section class="panel" style="border-top:5px solid ${u.c}"><h2>${u.short}</h2><p class="note">${L(u.name)}</p>
+  <h3>${t("programs")}</h3><ul class="rules">${u.progs.map(p=>`<li><a href="${p.u}" target="_blank" rel="noopener">${p.n} ↗</a>${p.pct?` <span class="small">· ${t("pctShort")} ${p.pct}</span>`:""}${p.plan?` <span class="small">· ${p.plan} ${t("plan")}</span>`:""}</li>`).join("")}</ul>
+  <h3>${t("facts")}</h3><div class="tw"><table><tbody>${u.facts.map(([k,v])=>`<tr><th>${L(k)}</th><td>${L(v)}</td></tr>`).join("")}</tbody></table></div></section>
+ <section class="panel"><h2>${t("stepsH")}</h2><ul class="steps">${st.map(stepRow).join("")}</ul></section>
+ <section class="panel"><h2>${t("links")}</h2><ul class="rules">${u.links.map(([h,x])=>`<li><a href="${h}" target="_blank" rel="noopener">${L(x)} ↗</a></li>`).join("")}</ul><p class="note">${t("noLetters")}</p></section>`}
+
 /* ---------- HOME ---------- */
 function homeView(){
- const dl=daysLeft();const term=TERMS[S.target][0];
- const cnt=dl>0?`<div class="count-hero"><span class="big">${dl}</span><span>${plural(dl)} · <b>${fmtDate(term)}</b></span></div>`:dl===0?`<p class="count-hero"><span class="big">0</span> ${t("examDay")}</p>`:`<p class="callout">${t("examPast")}</p>`;
+ const PL=window.SCIO_PLAN;const nx=PL.find(x=>dTo(x.d)>=0);const dl=nx?dTo(nx.d):-1;const last=dTo(PL[PL.length-1].d);
+ const cnt=nx?`<div class="count-hero"><span class="big">${dl}</span><span>${plural(dl)} · <b>${nx.name}</b> · ${fmtDate(nx.d)}</span></div>`:`<p class="callout">${t("examPast")}</p>`;
+ const plan=`<div class="plan">${PL.map(x=>{const n=dTo(x.d);return `<a class="prow" href="#${x.sec}-test" style="--c:${META[x.sec].c}"><span class="dot"></span><b>${x.name}</b><span>${fmtDate(x.d)}</span><span class="small">${t("examIn",n)}</span></a>`}).join("")}</div>`;
  const R=SECS.map(s=>[s,readiness(s)]);
  const unseen=R.reduce((a,[,x])=>a+x.unseen,0);
  const tiles=R.map(([s,x])=>`<a class="tile" href="#${s}-train" style="--c:${META[s].c}">
-   <div class="row between"><h3>${META[s].name}</h3><span class="small">${L(META[s].lang)}</span></div>
+   <div class="row between"><h3>${META[s].name}</h3><span class="small">${L(META[s].lang)}${(window.SCIO_PLAN.find(p=>p.sec===s)||{}).d?" · "+shortD(window.SCIO_PLAN.find(p=>p.sec===s).d):""}</span></div>
    <div class="row" style="align-items:baseline;gap:8px"><span class="big">${x.r}</span><span class="small">/ 100</span><span class="lvl">${lvl(x.r)}</span></div>
    <div class="mini" aria-hidden="true"><i style="width:${x.r}%"></i></div>
    <span class="small">${t("acc")} ${Math.round(x.acc*100)}% · ${t("cov")} ${x.seen}/${x.total} · ${t("mock")} ${x.hasMock?Math.round(x.mk*100)+"%":"—"}</span></a>`).join("");
  return `<section class="panel">
-  <div class="row between"><span class="label">${t("targetTerm")}</span><span class="small">${t("todayDone",S.days[today()]||0)}</span></div>
-  ${cnt}
-  ${dl>0&&unseen?`<p class="note">${t("perDay",Math.max(1,Math.ceil(unseen/dl)))}</p>`:""}
+  <div class="row between"><span class="label">${t("myScio")}</span><span class="small">${t("todayDone",S.days[today()]||0)}</span></div>
+  ${cnt}${plan}
+  ${last>0&&unseen?`<p class="note">${t("perDay",Math.max(1,Math.ceil(unseen/last)))}</p>`:""}
  </section>
+ ${checklistHome()}
  <section class="panel"><h2>${t("startZero")}</h2><p class="note">${t("startZeroNote")}</p><div class="tiles">${SECS.map(s=>{const LS=window.LESSONS[s]||[];const d=LS.filter(l=>S.les[l.id]).length;return `<a class="tile" href="#${s}-learn" style="--c:${META[s].c}"><h3>${META[s].name}</h3><span class="small">${t("lesDone",d,LS.length)}</span><div class="mini"><i style="width:${LS.length?100*d/LS.length:0}%"></i></div></a>`}).join("")}</div></section>
  <section class="panel"><h2>${t("ready")}</h2><div class="tiles">${tiles}</div><p class="small">${t("readyHow")}</p></section>
  <section class="panel"><h2>${t("terms")}</h2>
-  <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${S.target===i}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(LOC(),{weekday:"long"})}</span><b>${fmtDate(d)}</b>${i===2?`<span class="small">${T3("целевой срок","target term","cieľový termín")}</span>`:""}</button>`}).join("")}</div>
-  <p class="note">${t("termNote")}</p>
+  <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();const mine=window.SCIO_PLAN.filter(x=>x.d===d).map(x=>x.name).join(" + ");return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${!!mine}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(LOC(),{weekday:"long"})}</span><b>${fmtDate(d)}</b>${mine?`<span class="small"><b>${mine}</b></span>`:""}</button>`}).join("")}</div>
+  <p class="note">${t("termNote")}</p><p class="note">${t("planWhy")}</p>
   <div class="tw"><table><thead><tr><th>${T3("Тест","Test","Test")}</th><th>${T3("Заданий и время","Tasks & time","Úlohy a čas")}</th><th>${T3("Язык","Language","Jazyk")}</th></tr></thead><tbody>
    <tr><th>VŠP</th><td>66 · 85 ${T3("мин (35 + 50)","min (35 + 50)","min (35 + 50)")}</td><td>${T3("словацкий","Slovak","slovenčina")}</td></tr>
    <tr><th>MAT SK</th><td>35 · 90 ${T3("мин","min","min")}*</td><td>${T3("словацкий (так сдают в Словакии)","Slovak (the version taken in Slovakia)","slovenčina (verzia na Slovensku)")}</td></tr>
@@ -213,7 +247,7 @@ function homeView(){
  <section class="panel"><h2>${t("data")}</h2><div class="row"><button class="btn ghost sm" id="exp">${t("exp")}</button><label class="btn ghost sm" style="cursor:pointer">${t("imp")}<input type="file" id="imp" accept="application/json" hidden></label><button class="btn ghost sm" id="rst">${t("reset")}</button></div></section>`;
 }
 function bindHome(){
- $("#terms").addEventListener("click",e=>{const b=e.target.closest(".date");if(!b)return;S.target=+b.dataset.i;save();render()});
+ bindSteps($("#app"));
  $("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="scio2027-progress-"+today()+".json";a.click()};
  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(d&&d.stats){Object.assign(S,d);save();render()}}catch(err){}})};
  $("#rst").onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){localStorage.removeItem(KEY);location.reload();return}b.dataset.sure=1;b.textContent=t("resetSure")};
