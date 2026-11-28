@@ -84,6 +84,20 @@ a{color:var(--accent)}
 .question{font-family:var(--display);font-weight:600;font-size:clamp(1.15rem,3.6vw,1.4rem);line-height:1.35;margin:0;white-space:pre-line;overflow-wrap:anywhere}
 .question u{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--accent)}
 .instr{color:var(--muted);font-size:.92rem;margin:0}
+.instr.exins{color:var(--fg);background:var(--bg);border-left:4px solid var(--c,var(--accent));padding:8px 12px;border-radius:6px}
+.chart{display:grid;gap:8px;margin:8px 0;white-space:normal}
+.crow{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:center}
+.cl{font:600 .85rem var(--mono);color:var(--muted)}
+.cb{display:grid;gap:3px}
+.cb i{display:block;height:16px;border-radius:4px;position:relative;min-width:26px}
+.cb i em{position:absolute;right:5px;top:0;font:600 .72rem/16px var(--mono);font-style:normal;color:#fff}
+i.s0{background:var(--vsp)}i.s1{background:var(--mat)}
+i.lg{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px}
+.dtab{display:block;white-space:normal;overflow-x:auto}
+.dtab table{border-collapse:collapse;margin:6px 0;font-size:.92rem}
+.dtab th,.dtab td{border:1px solid var(--line);padding:5px 10px;text-align:right}
+.dtab th:first-child,.dtab td:first-child{text-align:left}
+.dtab th{background:var(--surface)}
 .opts{display:grid;gap:10px}
 .opts.two{grid-template-columns:1fr 1fr}
 .opt{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:12px 14px;font:500 1.02rem var(--body);cursor:pointer;display:flex;gap:12px;align-items:flex-start;width:100%}

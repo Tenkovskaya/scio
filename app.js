@@ -5,7 +5,7 @@ const SECS=["vsp","mat","aj"];
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-const LET="ABCDE",LET2="KLMN";
+const LET="ABCDE",LET2="EFGH";
 const pts=x=>{const r=Math.round(x*100)/100;return S.lang==="ru"?String(r).replace(".",","):String(r)};
 
 /* ---------- storage ---------- */
@@ -36,7 +36,7 @@ ru:{lead:"Подготовка к Национальным сравнитель�
  noQ:"Нет вопросов под этот выбор.",check:"Проверить",next:"Дальше",finish:"Завершить",right:"Верно",wrong:"Неверно",corrAns:"Правильный ответ",
  yourAns:"Твой ответ",noAns:"без ответа",expl:"Объяснение",again:"Ещё раз",toStart:"К выбору",
  trainDone:"Тренировка завершена",weak:"Слабые места",typeAns:"Впиши ответ",listen:"Прослушать",listening:"Звучит…",playsLeft:n=>`осталось прослушиваний: ${n}`,noTTS:"Браузер не поддерживает озвучку. Текст записи:",showText:"Показать текст записи",
- fullTest:"Полный пробный тест",miniTest:"Мини-тест",fullDesc:"Формат и время как на экзамене, баллы с вычетом −1/3 за ошибку.",miniDesc:"Треть объёма и времени: удобно на каждый день.",
+ fullTest:"Режим экзамена",miniTest:"Мини-тест",fullDesc:"Генерируется из базы: те же блоки заданий, их порядок, число, время частей и варианты A–D, что на реальном тесте. Без подсказок, вычет −1/3 за ошибку.",examN:"Экзамен",task:"Задание",tasks:"Задания",pctl:"Примерный перцентиль",pctlNote:"Очень грубая оценка: мы считаем, что средний участник набирает около 40 % от максимума. Реальный перцентиль зависит от того, кто писал тест в этот срок.",byBlock:"По блокам",sheetH:"Лист ответов",examRules:"На экзамене: нельзя возвращаться к предыдущей части, подсказок нет, за неверный ответ с выбором −1/3 балла, за пропуск 0.",miniDesc:"Треть объёма и времени: удобно на каждый день.",
  part:"Часть",of:"из",prev:"Назад",flag:"Отметить",unflag:"Снять отметку",clear:"Стереть ответ",endPart:"Завершить часть",endTest:"Сдать тест",sure:"Нажми ещё раз для подтверждения",
  answered:"отвечено",nextPart:"Следующая часть",partBreak:"Часть завершена. В следующей части вернуться к предыдущей нельзя, как на экзамене.",timeUp:"Время вышло",
  result:"Результат",points:"баллов",okN:"верно",badN:"неверно",skipN:"пропущено",byCat:"По темам",review:"Разбор",filtAll:"все",filtBad:"ошибки и пропуски",filtOk:"верные",
@@ -63,7 +63,7 @@ en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics i
  noQ:"No questions match this selection.",check:"Check",next:"Next",finish:"Finish",right:"Correct",wrong:"Wrong",corrAns:"Correct answer",
  yourAns:"Your answer",noAns:"no answer",expl:"Explanation",again:"Again",toStart:"Back to setup",
  trainDone:"Practice finished",weak:"Weak spots",typeAns:"Type your answer",listen:"Play",listening:"Playing…",playsLeft:n=>`plays left: ${n}`,noTTS:"Your browser cannot read aloud. Transcript:",showText:"Show transcript",
- fullTest:"Full practice test",miniTest:"Mini test",fullDesc:"Exam format and timing, scored with −1/3 for a wrong answer.",miniDesc:"A third of the length and time: handy every day.",
+ fullTest:"Exam mode",miniTest:"Mini test",fullDesc:"Generated from the bank: the same task blocks, order, counts, part timing and A–D options as the real test. No hints, −1/3 for a wrong answer.",examN:"Exam",task:"Task",tasks:"Tasks",pctl:"Approximate percentile",pctlNote:"A very rough estimate: we assume the average candidate scores about 40% of the maximum. Your real percentile depends on who took the test on that date.",byBlock:"By block",sheetH:"Answer sheet",examRules:"As in the exam: you cannot return to a previous part, there are no hints, a wrong multiple-choice answer costs −1/3 point, a blank costs 0.",miniDesc:"A third of the length and time: handy every day.",
  part:"Part",of:"of",prev:"Back",flag:"Flag",unflag:"Unflag",clear:"Clear answer",endPart:"End part",endTest:"Submit test",sure:"Click again to confirm",
  answered:"answered",nextPart:"Next part",partBreak:"Part finished. As in the exam, you cannot return to the previous part.",timeUp:"Time is up",
  result:"Result",points:"points",okN:"correct",badN:"wrong",skipN:"skipped",byCat:"By topic",review:"Review",filtAll:"all",filtBad:"wrong & skipped",filtOk:"correct",
@@ -80,9 +80,9 @@ const L=o=>o==null?"":typeof o==="string"?o:(o[S.lang]||o.ru||"");
 /* ---------- section meta ---------- */
 const META={
  vsp:{name:"VŠP",c:"var(--vsp)",full:{ru:"Všeobecné študijné predpoklady — общие учебные предпосылки",en:"Všeobecné študijné predpoklady — general study aptitude"},lang:{ru:"на словацком",en:"in Slovak"},
-  parts:{ru:["1-я часть: вербальная, 35 мин","2-я часть: аналитическая и числовая, 50 мин"],en:["Part 1: verbal, 35 min","Part 2: analytical & numerical, 50 min"]}},
+  parts:{ru:["1-я часть: вербальная, 33 задания, 35 мин","2-я часть: аналитическая и числовая, 33 задания, 50 мин"],en:["Part 1: verbal, 33 tasks, 35 min","Part 2: analytical & numerical, 33 tasks, 50 min"]}},
  mat:{name:"MAT",c:"var(--mat)",full:{ru:"Matematika — математика (английская версия)",en:"Mathematics (English version)"},lang:{ru:"на английском",en:"in English"},parts:{ru:["30 заданий, 90 мин"],en:["30 tasks, 90 min"]}},
- aj:{name:"AJ",c:"var(--aj)",full:{ru:"Anglický jazyk — английский язык",en:"English language"},lang:{ru:"на английском",en:"in English"},parts:{ru:["Аудирование, чтение, лексика, грамматика, открытые вопросы — 60 мин"],en:["Listening, reading, vocabulary, grammar, open questions — 60 min"]}}};
+ aj:{name:"AJ",c:"var(--aj)",full:{ru:"Anglický jazyk — английский язык",en:"English language"},lang:{ru:"на английском",en:"in English"},parts:{ru:["60 заданий: аудирование 22 мин, чтение 20 мин, языковые средства 20 мин"],en:["60 tasks: listening 22 min, reading 20 min, use of English 20 min"]}}};
 const INSTR={
  syn:{ru:"Выбери слово, наиболее близкое по значению к подчёркнутому.",en:"Choose the word closest in meaning to the underlined one."},
  ant:{ru:"Выбери слово с противоположным значением.",en:"Choose the word with the opposite meaning."},
@@ -96,6 +96,18 @@ const INSTR={
  read:{ru:"Прочитай текст и выбери один верный ответ.",en:"Read the text and choose one correct answer."},
  vocab:{ru:"Что значит выделенное слово или выражение?",en:"What does the underlined word or phrase mean?"},
  gram:{ru:"Выбери вариант, который правильно заполняет пропуск.",en:"Choose the option that correctly fills the gap."},
+ dop2:{ru:"Выбери пару слов, которая лучше всего заполняет оба пропуска.",en:"Choose the pair of words that best fills both gaps."},
+ synant:{ru:"Выбери синоним (A–D) и антоним (E–H) подчёркнутого слова.",en:"Choose a synonym (A–D) and an antonym (E–H) of the underlined word."},
+ odd:{ru:"Какая часть текста не относится к нему по смыслу или логике?",en:"Which part of the text does not belong to it?"},
+ vypl:{ru:"Выбери утверждение, которое обязательно следует из текста.",en:"Choose the statement that necessarily follows from the text."},
+ cmp2:{ru:"Прочитай два текста и ответь на вопрос.",en:"Read both texts and answer the question."},
+ graf:{ru:"Ответь по графику.",en:"Answer using the chart."},
+ tab:{ru:"Ответь по таблице.",en:"Answer using the table."},
+ vyraz:{ru:"Посчитай по определению операции.",en:"Work it out from the definition of the operation."},
+ lgs:{ru:"Общие условия действуют для всех вопросов набора, условие «Ak navyše platí» — только для этого вопроса.",en:"The shared conditions apply to every question in the set; \"Ak navyše platí\" applies only to this one."},
+ match:{ru:"Какому тексту (A–D) соответствует утверждение? Один текст можно выбирать несколько раз.",en:"Which text (A–D) does the statement refer to? A text may be chosen more than once."},
+ conv:{ru:"Выбери самую уместную реакцию.",en:"Choose the most appropriate response."},
+ cloze:{ru:"Выбери слово, которое лучше всего подходит в пропуск в тексте.",en:"Choose the word that best fits the gap in the text."},
  open:{ru:"Впиши ОДНО слово заглавными буквами. Если в скобках дано слово, образуй от него нужную форму.",en:"Write ONE word in capitals. If a word is given in brackets, form the right word from it."}};
 const TERMS=[["2027-01-30"],["2027-02-20"],["2027-03-20"],["2027-04-24"]];
 const fmtDate=s=>{const d=new Date(s+"T08:00:00");return d.toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{day:"numeric",month:"long",year:"numeric"})};
@@ -177,7 +189,7 @@ function rulesHTML(){const ru=S.lang==="ru";
  <h3>${ru?"Баллы":"Scoring"}</h3>${li(ru?["Верный ответ: <b>+1</b> балл.","Неверный ответ в задании с выбором: <b>−1/3</b> балла.","Без ответа: 0. Два отмеченных варианта считаются как без ответа.","В каждом задании с выбором ровно один верный вариант.","Двухчастные задания VŠP (аналогии из 2 частей): балл только если обе части верны; обе отмечены, но есть ошибка — −1/3; отмечена одна часть — 0.","Открытые вопросы в конце языковых тестов: за ошибку ничего не вычитается — всегда пиши ответ."]:["Correct answer: <b>+1</b> point.","Wrong answer in a multiple-choice task: <b>−1/3</b> point.","No answer: 0. Two marked options count as no answer.","Every multiple-choice task has exactly one correct option.","Two-part VŠP tasks: the point counts only if both parts are right; both marked with a mistake: −1/3; only one part marked: 0.","Open questions at the end of language tests: nothing is deducted for a wrong answer — always write something."])}
  <h3>${ru?"Когда угадывать":"When to guess"}</h3>
  <p class="note">${ru?"При 5 вариантах случайная догадка даёт в среднем 1/5 − 4/5·1/3 ≈ −0,07 балла, при 4 вариантах — ровно 0. Если ты уверенно исключила хотя бы один вариант, догадка уже выгодна. Совсем не знаешь — пропускай.":"With 5 options a blind guess is worth 1/5 − 4/5·1/3 ≈ −0.07 points on average; with 4 options exactly 0. Once you can confidently rule out at least one option, guessing pays off. If you have no idea, skip."}</p>
- <h3>${ru?"Время":"Timing"}</h3>${li(ru?["VŠP — 85 мин в двух частях: 35 мин (вербальная) и 50 мин (аналитическая и числовая). Возвращаться к прошлой части или заглядывать в следующую запрещено.","MAT — 90 мин, есть чистые листы для черновика. Калькулятор, линейку и циркуль приносить нельзя.","AJ — 60 мин, аудирование звучит из колонок. Открытые ответы пиши заглавными печатными буквами.","За 5 минут до конца администратор предупреждает. Выйти можно только после окончания."]:["VŠP — 85 min in two parts: 35 min (verbal) and 50 min (analytical & numerical). Going back to a previous part or looking ahead is forbidden.","MAT — 90 min, blank sheets for notes are provided. No calculator, ruler or compasses.","AJ — 60 min, listening is played through speakers. Write open answers in block capitals.","The administrator warns 5 minutes before the end. You may leave only after the test ends."])}
+ <h3>${ru?"Время":"Timing"}</h3>${li(ru?["VŠP — 85 мин в двух частях: 35 мин (вербальная) и 50 мин (аналитическая и числовая). Возвращаться к прошлой части или заглядывать в следующую запрещено.","MAT (английская версия) — 30 заданий A–D, 90 мин, есть чистые листы для черновика. Калькулятор, линейку и циркуль приносить нельзя.","AJ — 60 заданий за 62 мин в трёх частях: аудирование (22 мин, каждая запись звучит дважды), чтение (20 мин), языковые средства (20 мин). Открытые ответы пиши заглавными печатными буквами.","За 5 минут до конца администратор предупреждает. Выйти можно только после окончания."]:["VŠP — 85 min in two parts: 35 min (verbal) and 50 min (analytical & numerical). Going back to a previous part or looking ahead is forbidden.","MAT (English version) — 30 tasks A–D, 90 min, blank sheets for notes are provided. No calculator, ruler or compasses.","AJ — 60 tasks in 62 min, three parts: listening (22 min, each recording is played twice), reading (20 min), use of English (20 min). Write open answers in block capitals.","The administrator warns 5 minutes before the end. You may leave only after the test ends."])}
  <h3>${ru?"Бланк ответов":"Answer sheet"}</h3>${li(ru?["Отмечай ответы только в бланке, крестиком по диагоналям квадратика, не выходя за края.","Исправление: закрась весь квадратик целиком и поставь крестик в другом. Вернуть закрашенный ответ нельзя.","Пиши чёрным микромаркером (выдают) или яркой чёрной ручкой. Никаких других пометок в бланке."]:["Mark answers only on the answer sheet, with a cross along the square's diagonals, staying inside the edges.","To correct: fill the whole square and put a cross in another. A filled answer cannot be restored.","Use the black micro-marker provided or a bold black pen. No other marks on the sheet."])}
  <h3>${ru?"Взять с собой / нельзя":"Bring / do not bring"}</h3>${li(ru?["Взять: удостоверение личности или паспорт (действительный!), запасной чёрный маркер или ручку, питьё без этикетки, резинку для волос — уши должны быть открыты весь экзамен.","Нельзя: телефон в руках (удаление сразу, даже за вибрацию — выключи до входа), любые часы, наушники, калькулятор (кроме химии), свои бумаги, книги, линейку и циркуль.","Приходи заранее: здание открывается не позже чем за 20 минут до начала, опоздавших не пускают.","Без действительного документа экзамен сдать дадут, но результат нельзя будет использовать при поступлении."]:["Bring: a valid ID card or passport, a spare black marker or pen, a drink without a label, a hair tie — both ears must stay visible.","Do not bring or use: your phone (instant removal, even for a vibration — switch it off before entering), any watch, earphones, a calculator (except chemistry), your own paper, books, ruler or compasses.","Arrive early: the building opens at least 20 minutes before the start; latecomers are not admitted.","Without a valid ID you may sit the exam, but the result cannot be used for admission."])}
  <h3>${ru?"После экзамена":"After the exam"}</h3>${li(ru?["Вечером в день экзамена: задания и ключ ответов в личном профиле на scio.sk, можно подать замечания.","Через несколько дней: копии бланков и набранные баллы (2 дня на возражения).","До 14 дней: подробные результаты и перцентиль."]:["Evening of the exam day: the tasks and answer key in your profile on scio.sk; comments can be submitted.","A few days later: copies of answer sheets and raw scores (2 days for objections).","Within 14 days: detailed results and percentile."])}
@@ -198,11 +210,11 @@ function clipBox(it,ctx){const c=BANK.aj.clips.find(x=>x.id===it.clip);const lef
  const can=!!synth;const tr=c.l.map(([w,x])=>`<b>${w}:</b> ${x}`).join("<br>");
  return `<div class="clip"><button class="btn sm" data-play="${c.id}" ${(!can||left===0)?"disabled":""}>▶ ${t("listen")}</button><span><b>${L(c.t)}</b>${left!=null?` <span class="small">· ${t("playsLeft",left)}</span>`:""}</span></div>
   ${can?`${ctx.showTr?`<details class="pass"><summary>${t("showText")}</summary><p class="note" style="margin-top:6px">${tr}</p></details>`:""}`:`<p class="callout">${t("noTTS")}<br>${tr}</p>`}`}
-function passageBox(sec,it,open){const p=BANK[sec].passages[it.p];if(!p)return"";const body=(p.t?`<h3>${p.t}</h3>`:"")+p.text;
+function passageBox(sec,it,open){const p=BANK[sec].passages[it.p];if(!p)return"";let tx=p.text;if(it.gap)tx=tx.replace(`(${it.gap}) ___`,`<mark>(${it.gap}) ___</mark>`);const body=(p.t?`<h3>${p.t}</h3>`:"")+tx;
  return `<div class="passage">${body}</div>`}
 /* order: array of original indices in display order */
 function mkOrder(it){if(!it.o)return null;if(it.fixed)return it.o.map((_,i)=>i);return shuffle(it.o.map((_,i)=>i))}
-function mkOrder2(it){return it.o2?it.o2.map((_,i)=>i):null}
+function mkOrder2(it){if(!it.o2)return null;const o=it.o2.map((_,i)=>i);return it.fixed?o:shuffle(o)}
 function optsHTML(it,st,reveal){ // st: {ord,ord2,ans}
  if(!it.o){const v=st.ans||"";const g=reveal?(isRight(it,v)?"right":"wrong"):"";return `<div class="inrow"><input id="openIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${t("typeAns")}" value="${v.replace(/"/g,"&quot;")}" class="${g}" ${reveal?"disabled":""}>${reveal?"":`<button class="btn" data-act="check">${t("check")}</button>`}</div>`}
  if(it.o2){const col=(arr,ord,side,lets)=>`<div class="opts">${ord.map((oi,k)=>{const sel=st.ans&&st.ans[side]===oi;let cls=sel?"sel":"";if(reveal){if(oi===it.a[side])cls="right";else if(sel)cls="wrong"}return `<button class="opt ${cls}" data-side="${side}" data-o="${oi}" ${reveal?"disabled":""}><span class="k">${lets[k]}</span><span>${arr[oi]}</span></button>`}).join("")}</div>`;
@@ -327,8 +339,49 @@ function buildTest(sec,mini){const items=BANK[sec].items;const f=c=>items.filter
  const lis=groupSample(sec,f("listen"),"clip",mini?2:6),rd=groupSample(sec,f("read"),"p",mini?4:10);
  const ids=[...lis,...rd,...sample(sec,f("vocab"),r(8)),...sample(sec,f("gram"),r(12)),...sample(sec,f("open"),r(8))].map(x=>x.id);
  return [{name:S.lang==="ru"?"Английский язык":"English",ids,min:Math.round(60*m)}]}
-function startTest(sec,mini){const parts=buildTest(sec,mini);const st={};parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id];st[id]={ord:mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),flag:false}}));
- RUN={sec,mini,parts,pi:0,i:0,st,end:Date.now()+parts[0].min*60e3,done:false,plays:{},started:Date.now()};render()}
+/* ---------- EXAM MODE: real Scio structure, generated from the bank ---------- */
+// block: [category or filter, count, instruction(exam language), kind]
+const EXI={
+ vsp:{dop2:"Vyberte možnosť, ktorá najlepšie dopĺňa vynechané miesta vo vete.",an:"Vyberte dvojicu slov, ktorej vzťah je najpodobnejší vzťahu v zadanej dvojici.",synant:"Vyberte synonymum (A–D) a antonymum (E–H) podčiarknutého slova. Bod získate iba za obe správne odpovede.",odd:"Ktorá časť textu do neho obsahovo alebo logicky nepatrí?",vypl:"Vyberte tvrdenie, ktoré z textu nutne vyplýva.",txt:"Prečítajte si text a odpovedzte na otázky.",cmp2:"Prečítajte si dva texty a odpovedzte na otázky.",graf:"Odpovedzte na otázky podľa grafu.",tab:"Odpovedzte na otázky podľa tabuľky.",cmp:"Porovnajte veličiny A a B.",suf:"Rozhodnite, či na zodpovedanie otázky postačujú údaje (1) a (2).",num:"Vyriešte slovné úlohy.",vyraz:"Vypočítajte hodnotu výrazu alebo operácie.",lgs:"Na základe podmienok odpovedzte na otázky. Spoločné podmienky platia pre všetky otázky skupiny, podmienka „Ak navyše platí“ iba pre danú otázku."},
+ mat:{all:"Choose the one correct answer (A)–(D). A wrong answer costs 1/3 point; an unanswered task scores 0."},
+ aj:{long:"You will hear a recording twice. Answer the questions.",short:"You will hear six short recordings, each twice. Answer one question about each.",match:"Read texts A–D. For each statement choose the text it refers to. A text may be chosen more than once.",read:"Read the text and choose the correct answer.",conv:"Choose the most appropriate response.",cloze:"Read the texts and choose the word that best fits each gap.",gram:"Choose the option that correctly completes the sentence.",open:"Write the correct form of the word in brackets. Use CAPITAL letters."}};
+function pickN(sec,arr,n){return sample(sec,arr,n)}
+// choose one group (passage/clip) that has at least n items; take n of them in bank order
+function pickGroup(sec,arr,key,n,avoid){const g={};arr.forEach(it=>{if(it[key])(g[it[key]]=g[it[key]]||[]).push(it)});
+ const st=S.stats[sec];let ks=Object.keys(g).filter(k=>!(avoid&&avoid.has(k)));let ok=ks.filter(k=>g[k].length>=n);if(!ok.length)ok=ks.sort((a,b)=>g[b].length-g[a].length).slice(0,1);
+ const fresh=k=>g[k].filter(it=>!st[it.id]).length/g[k].length;ok=shuffle(ok).sort((a,b)=>fresh(b)-fresh(a));const k=ok[0];if(!k)return [];if(avoid)avoid.add(k);
+ const its=g[k];if(its.length<=n)return its;const keep=new Set(shuffle(its.map((_,i)=>i)).slice(0,n));return its.filter((_,i)=>keep.has(i))}
+function buildExam(sec){const items=BANK[sec].items.filter(it=>!it.lvl);const f=c=>items.filter(it=>it.c===c);const used=new Set();
+ const B=(c,its,ins)=>({c,ids:its.map(x=>x.id),ins});
+ if(sec==="vsp"){const X=EXI.vsp;
+  const dop2=f("dop2").length>=3?f("dop2"):f("dop2").concat(f("dop"));
+  const p1=[B("dop2",pickN(sec,dop2,3),X.dop2),B("an",pickN(sec,f("an"),3),X.an),B("synant",pickN(sec,f("synant"),3),X.synant),B("odd",pickN(sec,f("odd"),6),X.odd),
+   B("vypl",pickN(sec,f("vypl").length>=8?f("vypl"):f("vypl").concat(f("log")),8),X.vypl),
+   B("txt",[...pickGroup(sec,f("txt"),"p",3,used),...pickGroup(sec,f("txt"),"p",3,used)],X.txt),B("cmp2",pickGroup(sec,f("cmp2"),"p",4,used),X.cmp2)];
+  const p2=[B("graf",pickGroup(sec,f("graf"),"p",3,used),X.graf),B("tab",pickGroup(sec,f("tab").filter(it=>it.p),"p",3,used),X.tab),B("cmp",pickN(sec,f("cmp"),6),X.cmp),
+   B("suf",pickN(sec,f("suf"),4),X.suf),B("num",pickN(sec,f("num"),6),X.num),B("vyraz",pickN(sec,f("vyraz"),4),X.vyraz),
+   B("lgs",[...pickGroup(sec,f("lgs"),"p",4,used),...pickGroup(sec,f("lgs"),"p",3,used)],X.lgs)];
+  return mkParts([{name:L(META.vsp.parts)[0],min:35,blocks:p1},{name:L(META.vsp.parts)[1],min:50,blocks:p2}])}
+ if(sec==="mat"){const ids=Object.keys(BANK.mat.cats).flatMap(c=>pickN(sec,f(c),3));
+  return mkParts([{name:S.lang==="ru"?"30 заданий, 90 мин":"30 tasks, 90 min",min:90,blocks:[B("all",ids,EXI.mat.all)]}])}
+ const X=EXI.aj;const lis=f("listen");const longIds=new Set(BANK.aj.clips.filter(c=>c.long).map(c=>c.id));
+ const longQ=pickGroup(sec,lis.filter(it=>longIds.has(it.clip)),"clip",6,used);
+ const byClip={};lis.filter(it=>it.clip&&!longIds.has(it.clip)).forEach(it=>(byClip[it.clip]=byClip[it.clip]||[]).push(it));
+ const shortQ=shuffle(Object.keys(byClip)).slice(0,6).map(k=>pickN(sec,byClip[k],1)[0]);
+ const wf=f("open").filter(it=>/\([A-Z]{3,}\)/.test(it.q));
+ const parts=[{name:"Listening",min:22,blocks:[B("long",longQ,X.long),B("short",shortQ,X.short)]},
+  {name:"Reading",min:20,blocks:[B("match",pickGroup(sec,f("match"),"p",8,used),X.match),B("read",pickGroup(sec,f("read"),"p",6,used),X.read)]},
+  {name:"Use of English",min:20,blocks:[B("conv",pickN(sec,f("conv"),6),X.conv),B("cloze",[...pickGroup(sec,f("cloze"),"p",6,used),...pickGroup(sec,f("cloze"),"p",6,used)],X.cloze),
+   B("gram",pickN(sec,f("gram"),8),X.gram),B("open",pickN(sec,wf.length>=8?wf:f("open"),8),X.open)]}];
+ parts.forEach(p=>{if(S.lang==="ru")p.name={Listening:"Аудирование","Reading":"Чтение","Use of English":"Языковые средства"}[p.name]+" · "+p.name});
+ return mkParts(parts)}
+function mkParts(parts){let off=0;return parts.map(p=>{const ids=[],blocks=[];p.blocks.forEach(b=>{if(!b.ids.length)return;blocks.push({c:b.c,from:off+ids.length+1,to:off+ids.length+b.ids.length,ins:b.ins});ids.push(...b.ids)});
+ const r={name:p.name,min:p.min,ids,blocks,off};off+=ids.length;return r})}
+const blockOf=(part,i)=>part.blocks?part.blocks.find(b=>part.off+i+1>=b.from&&part.off+i+1<=b.to):null;
+// in the exam, every non-fixed question shows 4 options A–D (correct + 3 distractors)
+function examOrder(it){const o=mkOrder(it);if(!o||it.fixed||o.length<=4||Array.isArray(it.a))return o;const keep=[it.a,...shuffle(o.filter(i=>i!==it.a)).slice(0,3)];return shuffle(keep)}
+function startTest(sec,mini){const exam=!mini;const parts=exam?buildExam(sec):buildTest(sec,true);const st={};parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id];st[id]={ord:exam?examOrder(it):mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),flag:false}}));
+ RUN={sec,mini,exam,parts,pi:0,i:0,st,end:Date.now()+parts[0].min*60e3,done:false,plays:{},started:Date.now()};render()}
 let TICK=null;
 function testView(sec,el){clearInterval(TICK);
  if(RUN&&RUN.sec===sec&&!RUN.done)return RUN.brk?partBreak(el):testRun(el);
@@ -337,7 +390,7 @@ function testView(sec,el){clearInterval(TICK);
  const hist=S.exams[sec].slice().reverse();
  el.innerHTML=`${other?`<p class="callout">${t("running")}: ${META[RUN.sec].name}. <a href="#${RUN.sec}-test">${t("resume")}</a></p>`:""}
  <section class="panel" style="--c:${META[sec].c}"><div class="tiles">
-  <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="full"><h3>${t("fullTest")}</h3><span class="small">${L(META[sec].parts).join(" · ")}</span><span class="small">${t("fullDesc")}</span></button>
+  <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="full"><h3>${t("fullTest")}</h3><span class="small">${L(META[sec].parts).join(" · ")}</span><span class="small">${t("fullDesc")}</span><span class="small">${t("examRules")}</span></button>
   <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="mini"><h3>${t("miniTest")}</h3><span class="small">${t("miniDesc")}</span></button></div>
   ${sec==="aj"?`<p class="small">${t("ttsHint")}</p>`:""}</section>
  <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB")}</td><td>${h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
@@ -348,9 +401,9 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
   <div class="qhead"><span class="label">${R.parts.length>1?`${t("part")} ${R.pi+1} ${t("of")} ${R.parts.length} · `:""}${part.name}</span><span class="row" style="gap:10px"><span class="count">${nAns}/${part.ids.length} ${t("answered")}</span><span class="timer" id="tm">${fmtT(R.end-Date.now())}</span></span></div>
   <div class="bar"><i style="width:${100*(R.i+1)/part.ids.length}%"></i></div>
-  <div class="qhead"><span class="tag"><span class="dot"></span>${R.i+1}. ${catOf(sec,it.c)}</span><span class="row" style="gap:6px">${hintBtn()}<button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
-  ${hintBox(sec,it)}
-  ${instr(sec,it)}
+  <div class="qhead"><span class="tag"><span class="dot"></span>${R.exam?`${sec==="vsp"?"Úloha":"Task"} ${(part.off||0)+R.i+1}`:`${R.i+1}. ${catOf(sec,it.c)}`}</span><span class="row" style="gap:6px">${R.exam?"":hintBtn()}<button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
+  ${R.exam?"":hintBox(sec,it)}
+  ${R.exam?examIns(sec,part,R.i,it):instr(sec,it)}
   ${it.p?passageBox(sec,it):""}
   ${it.clip?clipBox(it,{playsLeft:2-(R.plays[it.clip]||0),showTr:false}):""}
   <p class="question">${it.q}</p>
@@ -358,7 +411,7 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
   <div id="opts">${optsHTML(it,s,false).replace(/<button class="btn" data-act="check">.*?<\/button>/,"")}</div>
   <div class="actions"><button class="btn ghost" id="tpv" ${R.i===0?"disabled":""}>← ${t("prev")}</button><button class="btn" id="tnx" ${R.i===part.ids.length-1?"disabled":""}>${t("next")} →</button></div>
  </section>
- <section class="panel"><div class="sheet" id="sheet">${part.ids.map((x,k)=>{const q=byId[sec][x],ss=R.st[x];return `<button data-k="${k}" class="${answeredQ(q,ss.ans)?"ans":""} ${k===R.i?"cur":""} ${ss.flag?"flag":""}">${k+1}</button>`}).join("")}</div>
+ <section class="panel"><div class="sheet" id="sheet">${part.ids.map((x,k)=>{const q=byId[sec][x],ss=R.st[x];return `<button data-k="${k}" class="${answeredQ(q,ss.ans)?"ans":""} ${k===R.i?"cur":""} ${ss.flag?"flag":""}">${(part.off||0)+k+1}</button>`}).join("")}</div>
   <div class="row between"><button class="btn ghost sm" id="tab">${t("abandon")}</button><button class="btn sm" id="tend">${last?t("endTest"):t("endPart")}</button></div></section>`;
  const re=()=>testRun(el);
  $("#opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;if(it.o2){const sd=+b.dataset.side;s.ans[sd]=s.ans[sd]===+b.dataset.o?null:+b.dataset.o}else s.ans=s.ans===+b.dataset.o?null:+b.dataset.o;re()};
@@ -371,6 +424,8 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  bindPlay(el,R);bindHint(el);
  clearInterval(TICK);TICK=setInterval(()=>{const left=R.end-Date.now();const tm=$("#tm");if(tm){tm.textContent=fmtT(left);tm.classList.toggle("low",left<5*60e3)}if(left<=0){clearInterval(TICK);endPart(el,true)}},500);
 }
+function examIns(sec,part,i,it){const b=blockOf(part,i);if(!b)return instr(sec,it);const w=sec==="vsp"?"Úlohy":"Tasks";
+ return `<p class="instr exins"><b>${w} ${b.from}–${b.to}.</b> ${b.ins}${sec!=="vsp"||!S.lang?"":""}</p>${S.lang==="ru"&&INSTR[it.c]?`<p class="small">${L(INSTR[it.c])}</p>`:""}`}
 function endPart(el,timeout){const R=RUN;clearInterval(TICK);try{synth&&synth.cancel()}catch(e){}
  R.flash=timeout?t("timeUp"):"";
  if(R.pi<R.parts.length-1){R.brk=true;return partBreak(el)}
@@ -379,8 +434,13 @@ function partBreak(el){const R=RUN;el.innerHTML=`<section class="panel" style="-
  $("#np").onclick=()=>{R.brk=false;R.pi++;R.i=0;R.end=Date.now()+R.parts[R.pi].min*60e3;R.flash="";testRun(el)}}
 function finishTest(el){const R=RUN,sec=R.sec;let score=0,max=0;
  R.parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id],s=R.st[id];const g=grade(it,s.ans);score+=g;max++;if(answeredQ(it,s.ans))record(sec,id,isRight(it,s.ans))}));
- S.exams[sec].push({d:Date.now(),full:!R.mini,score:Math.round(score*100)/100,max});save();
+ S.exams[sec].push({d:Date.now(),full:!R.mini,exam:R.exam?1:0,score:Math.round(score*100)/100,max});save();
  R.done=true;R.score=score;R.max=max;R.filter="bad";testResult(el)}
+const PHI=z=>{const t1=1/(1+.2316419*Math.abs(z));const d=.3989423*Math.exp(-z*z/2);const p=d*t1*(.3193815+t1*(-.3565638+t1*(1.781478+t1*(-1.821256+t1*1.330274))));return z>0?1-p:p};
+function examExtra(R){const sec=R.sec;const z=(R.score-.4*R.max)/(.17*R.max);const pc=Math.max(1,Math.min(99,Math.round(100*PHI(z))));
+ const rows=R.parts.flatMap(p=>p.blocks.map(b=>{let sc=0,n=0;p.ids.slice(b.from-1-p.off,b.to-p.off).forEach(id=>{sc+=grade(byId[sec][id],R.st[id].ans);n++});return {b,sc,n}}));
+ return `<div class="callout"><b>${t("pctl")}: ~${pc}</b><br><span class="small">${t("pctlNote")}</span></div>
+ <h3>${t("byBlock")}</h3><div class="tw"><table><tbody>${rows.map(r=>`<tr><td>${r.b.from}–${r.b.to}</td><td>${r.b.c==="all"?"MAT":r.b.c==="long"||r.b.c==="short"?catOf(sec,"listen"):catOf(sec,r.b.c)}</td><td><b>${pts(Math.round(r.sc*100)/100)}</b> / ${r.n}</td></tr>`).join("")}</tbody></table></div>`}
 function testResult(el){const R=RUN,sec=R.sec;const all=R.parts.flatMap(p=>p.ids);
  let ok=0,bad=0,skip=0;const byc={};
  all.forEach(id=>{const it=byId[sec][id],s=R.st[id];const a=answeredQ(it,s.ans),r=a&&isRight(it,s.ans);if(r)ok++;else if(a)bad++;else skip++;const b=byc[it.c]=byc[it.c]||{n:0,k:0};b.n++;if(r)b.k++});
@@ -389,6 +449,7 @@ function testResult(el){const R=RUN,sec=R.sec;const all=R.parts.flatMap(p=>p.ids
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">${R.flash?`<p class="callout">${R.flash}</p>`:""}<span class="label">${t("result")} · ${R.mini?t("miniTest"):t("fullTest")}</span>
   <div class="row" style="align-items:baseline;gap:10px"><span class="score">${pts(R.score)}</span><span>/ ${R.max} ${t("points")} · ${Math.round(100*Math.max(0,R.score)/R.max)}%</span></div>
   <p>✓ ${ok} ${t("okN")} · ✗ ${bad} ${t("badN")} · ○ ${skip} ${t("skipN")}</p>
+  ${R.exam?examExtra(R):""}
   <h3>${t("byCat")}</h3><div style="display:grid;gap:8px">${Object.entries(byc).map(([c,b])=>`<div class="trow" style="--c:${META[sec].c}"><span>${catOf(sec,c)} <span class="small">· ${b.k}/${b.n}</span></span><div class="mini"><i style="width:${Math.round(100*b.k/b.n)}%"></i></div><span class="pct">${Math.round(100*b.k/b.n)}%</span></div>`).join("")}</div>
   <div class="row"><button class="btn" id="nt">${t("again")}</button></div></section>
  <section class="panel"><div class="row between"><h2>${t("review")}</h2><div class="seg" id="flt">${["bad","all","ok"].map(v=>`<button data-v="${v}" aria-pressed="${f===v}">${t(v==="bad"?"filtBad":v==="all"?"filtAll":"filtOk")}</button>`).join("")}</div></div>
