@@ -1,7 +1,7 @@
 /* Scio NPS 2027 trainer — static, progress in localStorage */
 "use strict";
 const BANK=window.BANK;
-const SECS=["vsp","mats","aj"];
+const SECS=["vsp","mats","aj"].filter(s=>BANK&&BANK[s]);
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
@@ -170,7 +170,8 @@ function go(h){if(location.hash!==h)location.hash=h;else render()}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 function tabs(){const r=route();
  $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a><a href="#uni" style="--c:var(--accent)" aria-selected="${r.sec==="uni"}">${t("uni")}</a>`+SECS.map(s=>`<a href="#${s}-learn" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
-function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":S.lang==="sk"?"Scio NPS 2027 – trenažér":"Scio NPS 2027 – practice";
+function render(){try{render0()}catch(err){console.error(err);const a=document.getElementById("app");if(a)a.innerHTML=`<section class="panel"><p class="callout">Страница загрузилась не полностью (старая версия файла в кеше). Обнови страницу: Cmd+Shift+R / Ctrl+F5.<br>The page loaded only partly (an old cached file). Hard-reload: Cmd+Shift+R / Ctrl+F5.</p><p class="small">${String(err&&err.message||err)}</p></section>`}}
+function render0(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":S.lang==="sk"?"Scio NPS 2027 – trenažér":"Scio NPS 2027 – practice";
  $("#lead").textContent=t("lead");$("#foot").textContent=t("foot");
  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
  tabs();const r=route();const app=$("#app");
