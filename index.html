@@ -160,6 +160,14 @@ details.pass summary{cursor:pointer;font-weight:600;color:var(--accent)}
 .gloss input{font:500 1rem var(--body);padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);flex:1 1 200px;min-width:0}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 @media (max-width:480px){.trow{grid-template-columns:minmax(0,1fr) 70px 46px}.opts.two{grid-template-columns:1fr}}
+.hintbtn{appearance:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--warn);background:var(--warn-bg);color:var(--warn);font:800 1rem var(--body);cursor:pointer;flex:none}
+.hintbtn.on{background:var(--warn);color:var(--surface)}
+.ex{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--c,var(--accent));border-radius:8px;padding:10px 12px;margin:8px 0}
+.lesson h3{margin-top:10px}.lesson p{margin:6px 0}
+.lesrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;color:var(--fg);text-decoration:none}
+.lesrow:hover{border-color:var(--c)}
+.lesmark{width:26px;height:26px;border-radius:50%;border:2px solid var(--c);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}
+.lesmark.done{background:var(--c)}
 footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
 </style>
 </head>
@@ -178,6 +186,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
 <script src="mat.js"></script>
 <script src="aj.js"></script>
 <script src="ref.js"></script>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

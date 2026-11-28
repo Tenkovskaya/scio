@@ -11,7 +11,8 @@ const pts=x=>{const r=Math.round(x*100)/100;return S.lang==="ru"?String(r).repla
 /* ---------- storage ---------- */
 const KEY="scio2027";
 const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-  return Object.assign({lang:"ru",target:2,stats:{vsp:{},mat:{},aj:{}},exams:{vsp:[],mat:[],aj:[]},days:{}},d)})();
+  return Object.assign({lang:"ru",target:2,stats:{vsp:{},mat:{},aj:{}},exams:{vsp:[],mat:[],aj:[]},days:{},les:{}},d)})();
+S.les=S.les||{};
 SECS.forEach(s=>{S.stats[s]=S.stats[s]||{};S.exams[s]=S.exams[s]||[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -20,7 +21,7 @@ function record(sec,id,ok){const st=S.stats[sec][id]||{n:0,k:0};st.n++;if(ok)st.
 /* ---------- i18n ---------- */
 const I={
 ru:{lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика на английском и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
- home:"Главная",test:"Тест",train:"Тренажёр",ref:"Справочник",
+ home:"Главная",learn:"С нуля",test:"Тест",train:"Тренажёр",ref:"Справочник",hint:"Подсказка",lessonOpen:"Урок",checkSelf:n=>`Проверь себя: ${n} базовых вопросов`,level:"Уровень",lvlAll:"все",lvlBase:"базовые",startZero:"Начни с нуля",startZeroNote:"Уроки разжёвывают основы с самого начала: проценты, дроби, степени, корни, порядок действий, логику, базовую грамматику. После каждого урока — короткая проверка из простых вопросов.",lesDone:(a,b)=>`пройдено уроков: ${a} из ${b}`,baseScore:(a,b)=>`базовые: ${a}/${b}`,read:"прочитан",markRead:"Отметить как прочитанный",learnIntro:"Иди по урокам сверху вниз. Прочитай урок, потом нажми «Проверь себя». Кнопка «!» у любого вопроса даёт подсказку и сам урок.",
  foot:"Задания оригинальные, составлены для тренировки, не взяты из тестов Scio. Прогресс хранится только в этом браузере.",
  daysTo:"дней до экзамена",daysTo1:"день до экзамена",daysTo2:"дня до экзамена",examDay:"Сегодня экзамен. Удачи!",examPast:"Этот срок уже прошёл, выбери следующий.",
  targetTerm:"Мой срок",terms:"Сроки NPS 2027",termNote:"Все сроки — субботы. Какие тесты проходят в каждый срок и точную дату окончания регистрации проверь на scio.sk: для мартовского срока регистрация обычно закрывается примерно в начале марта, позже растёт плата.",
@@ -47,7 +48,7 @@ ru:{lead:"Подготовка к Национальным сравнитель�
  matLang:"В Словакии MAT сдаётся только на словацком. Английская версия есть у Scio в Чехии и принимается отдельными вузами — проверь, какой язык нужен твоему вузу.",
  ttsHint:"Аудио озвучивается голосом браузера (английский). На экзамене запись звучит из колонок."},
 en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics in English and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
- home:"Home",test:"Test",train:"Trainer",ref:"Reference",
+ home:"Home",learn:"From zero",test:"Test",train:"Trainer",ref:"Reference",hint:"Hint",lessonOpen:"Lesson",checkSelf:n=>`Check yourself: ${n} starter questions`,level:"Level",lvlAll:"all",lvlBase:"starter",startZero:"Start from zero",startZeroNote:"Lessons explain the basics from the very beginning: percentages, fractions, powers, roots, order of operations, logic, basic grammar. Each lesson ends with a short check of easy questions.",lesDone:(a,b)=>`lessons done: ${a} of ${b}`,baseScore:(a,b)=>`starter: ${a}/${b}`,read:"read",markRead:"Mark as read",learnIntro:"Work through the lessons top to bottom. Read a lesson, then press \"Check yourself\". The \"!\" button on any question gives a hint and the lesson itself.",
  foot:"All tasks are original practice items, not taken from Scio tests. Progress is stored only in this browser.",
  daysTo:"days to the exam",daysTo1:"day to the exam",daysTo2:"days to the exam",examDay:"Exam day today. Good luck!",examPast:"This term has passed; pick the next one.",
  targetTerm:"My term",terms:"NPS 2027 dates",termNote:"All dates are Saturdays. Check scio.sk for which tests run on each date and the exact registration deadline: for the March term registration usually closes around early March, and late registration costs more.",
@@ -118,20 +119,20 @@ const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):(n%10===1&&n%100!
 /* ---------- routing ---------- */
 let RUN=null,TRAIN=null;const TCONF={};
 function route(){const h=location.hash.replace(/^#\/?/,"");const [sec,view]=h.split(/[-\/]/);
- if(SECS.includes(sec))return {sec,view:["test","train","ref"].includes(view)?view:"train"};return {sec:"home"}}
+ if(SECS.includes(sec))return {sec,view:["learn","test","train","ref"].includes(view)?view:"learn",les:h.split("/")[1]};return {sec:"home"}}
 function go(h){if(location.hash!==h)location.hash=h;else render()}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 function tabs(){const r=route();
- $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a>`+SECS.map(s=>`<a href="#${s}" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
+ $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a>`+SECS.map(s=>`<a href="#${s}-learn" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
 function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":"Scio NPS 2027 – practice";
  $("#lead").textContent=t("lead");$("#foot").textContent=t("foot");
  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
  tabs();const r=route();const app=$("#app");
  if(r.sec==="home"){app.innerHTML=homeView();bindHome();return}
- const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["test","train","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
+ const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["learn","train","test","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
  const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}</section>`;
  app.innerHTML=head+sub+`<div id="view" style="display:flex;flex-direction:column;gap:20px"></div>`;
- ({test:testView,train:trainView,ref:refView})[r.view](r.sec,$("#view"));
+ ({learn:learnView,test:testView,train:trainView,ref:refView})[r.view](r.sec,$("#view"));
 }
 $("#langSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.v;save();render()});
 
@@ -151,6 +152,7 @@ function homeView(){
   ${cnt}
   ${dl>0&&unseen?`<p class="note">${t("perDay",Math.max(1,Math.ceil(unseen/dl)))}</p>`:""}
  </section>
+ <section class="panel"><h2>${t("startZero")}</h2><p class="note">${t("startZeroNote")}</p><div class="tiles">${SECS.map(s=>{const LS=window.LESSONS[s]||[];const d=LS.filter(l=>S.les[l.id]).length;return `<a class="tile" href="#${s}-learn" style="--c:${META[s].c}"><h3>${META[s].name}</h3><span class="small">${t("lesDone",d,LS.length)}</span><div class="mini"><i style="width:${LS.length?100*d/LS.length:0}%"></i></div></a>`}).join("")}</div></section>
  <section class="panel"><h2>${t("ready")}</h2><div class="tiles">${tiles}</div><p class="small">${t("readyHow")}</p></section>
  <section class="panel"><h2>${t("terms")}</h2>
   <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${S.target===i}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{weekday:"long"})}</span><b>${fmtDate(d)}</b>${i===2?`<span class="small">${S.lang==="ru"?"целевой срок":"target term"}</span>`:""}</button>`}).join("")}</div>
@@ -214,19 +216,39 @@ function ansText(it,ans,ord,ord2){if(!answeredQ(it,ans))return t("noAns");if(!it
 function rightText(it,ord){if(!it.o)return it.ans.join(" / ");if(it.o2)return `${it.o[it.a[0]]} / ${it.o2[it.a[1]]}`;return `${LET[ord?ord.indexOf(it.a):it.a]}) ${it.o[it.a]}`}
 const instr=(sec,it)=>{const k=INSTR[it.c];return k?`<p class="instr">${L(k)}${it.o2?" "+t("an2Note"):""}</p>`:""};
 
+/* ---------- HINTS & LESSONS ---------- */
+const lessonOf=(sec,it)=>{const id=it.les||(window.HINT_LES[sec]||{})[it.c];return (window.LESSONS[sec]||[]).find(l=>l.id===id)};
+const hintBtn=()=>`<button class="hintbtn" id="hintBtn" aria-label="${t("hint")}" title="${t("hint")}">!</button>`;
+function hintBox(sec,it){const h=(window.HINTS[sec]||{})[it.c];const les=lessonOf(sec,it);
+ return `<div class="fb warn" id="hintBox" hidden><b class="h">! ${t("hint")}</b><span>${L(h)}</span>${les?`<details class="pass"><summary>${t("lessonOpen")}: ${L(les.t)}</summary><div class="lesson">${L(les.body)}</div></details>`:""}</div>`}
+function bindHint(el){const b=el.querySelector("#hintBtn"),x=el.querySelector("#hintBox");if(b&&x)b.onclick=()=>{x.hidden=!x.hidden;b.classList.toggle("on",!x.hidden)}}
+function lesStats(sec,l){const its=BANK[sec].items.filter(it=>it.les===l.id);const st=S.stats[sec];let ok=0;its.forEach(it=>{if(st[it.id]&&st[it.id].l)ok++});return {n:its.length,ok,its}}
+function startLesson(sec,l){const {its}=lesStats(sec,l);if(!its.length)return;S.les[l.id]=1;save();
+ TRAIN={sec,items:its.map(it=>({id:it.id,ord:mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),done:false})),i:0,ok:0};go("#"+sec+"-train")}
+function learnView(sec,el){const LS=window.LESSONS[sec]||[];const r=route();
+ const open=r.les&&LS.find(l=>l.id===r.les);
+ if(open){const s=lesStats(sec,open);
+  el.innerHTML=`<section class="panel lesson" style="--c:${META[sec].c}"><a href="#${sec}-learn" class="small">← ${t("learn")}</a><h2>${L(open.t)}</h2>${L(open.body)}
+   <div class="row">${s.n?`<button class="btn" id="chk">${t("checkSelf",s.n)}</button>`:""}<button class="btn ghost" id="mr">${S.les[open.id]?"✓ "+t("read"):t("markRead")}</button></div></section>`;
+  const c=$("#chk");if(c)c.onclick=()=>startLesson(sec,open);
+  $("#mr").onclick=()=>{S.les[open.id]=1;save();learnView(sec,el)};return}
+ el.innerHTML=`<section class="panel"><p class="note">${t("learnIntro")}</p></section>`+`<section class="panel" style="gap:10px">${LS.map(l=>{const s=lesStats(sec,l);const done=S.les[l.id];return `<a class="lesrow" href="#${sec}-learn/${l.id}" style="--c:${META[sec].c}"><span class="lesmark ${done?"done":""}">${done?"✓":""}</span><span style="flex:1;min-width:0"><b>${L(l.t)}</b>${s.n?`<br><span class="small">${t("baseScore",s.ok,s.n)}</span>`:""}</span><span aria-hidden="true">→</span></a>`}).join("")}</section>`;
+}
+
 /* ---------- TRAINER ---------- */
 function trainView(sec,el){
  if(TRAIN&&TRAIN.sec===sec)return trainRun(el);
- const cats=Object.keys(BANK[sec].cats);const conf=TCONF[sec]=TCONF[sec]||{cats:new Set(cats),src:"all",n:20};
+ const cats=Object.keys(BANK[sec].cats);const conf=TCONF[sec]=TCONF[sec]||{cats:new Set(cats),src:"all",n:20,lvl:"all"};
  const st=S.stats[sec];const items=BANK[sec].items;
  const cnt=c=>items.filter(it=>it.c===c).length;
- const pool=()=>items.filter(it=>conf.cats.has(it.c)&&(conf.src==="all"||(conf.src==="new"?!st[it.id]:(st[it.id]&&!st[it.id].l))));
+ const pool=()=>items.filter(it=>conf.cats.has(it.c)&&(conf.lvl==="all"||it.lvl===0)&&(conf.src==="all"||(conf.src==="new"?!st[it.id]:(st[it.id]&&!st[it.id].l))));
  const accRows=cats.map(c=>{const its=items.filter(it=>it.c===c);let s=0,k=0;its.forEach(it=>{const x=st[it.id];if(x){s++;if(x.l)k++}});return {c,s,k,n:its.length}});
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
   <div class="row between"><h2>${t("cats")}</h2><div class="row"><button class="linkbtn" id="allOn">${t("all")}</button><button class="linkbtn" id="allOff">${t("none")}</button></div></div>
   <div class="chips" id="chips">${cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${conf.cats.has(c)}"><span class="dot"></span>${catOf(sec,c)} <span class="n">${cnt(c)}</span></button>`).join("")}</div>
   <div class="row" style="gap:18px;align-items:flex-end">
    <div style="display:flex;flex-direction:column;gap:6px"><span class="label">${t("src")}</span><div class="seg" id="srcSeg">${["all","new","bad"].map(v=>`<button data-v="${v}" aria-pressed="${conf.src===v}">${t("src"+v[0].toUpperCase()+v.slice(1))}</button>`).join("")}</div></div>
+   <div style="display:flex;flex-direction:column;gap:6px"><span class="label">${t("level")}</span><div class="seg" id="lvSeg">${["all","base"].map(v=>`<button data-v="${v}" aria-pressed="${conf.lvl===v}">${t(v==="all"?"lvlAll":"lvlBase")}</button>`).join("")}</div></div>
    <div style="display:flex;flex-direction:column;gap:6px"><span class="label">${t("howMany")}</span><div class="seg" id="nSeg">${[10,20,50].map(v=>`<button data-v="${v}" aria-pressed="${conf.n===v}">${v}</button>`).join("")}</div></div>
   </div>
   <div class="row"><button class="btn" id="go">${t("start")}</button><span class="small" id="poolInfo"></span></div>
@@ -236,6 +258,7 @@ function trainView(sec,el){
  $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const c=b.dataset.c;conf.cats.has(c)?conf.cats.delete(c):conf.cats.add(c);b.setAttribute("aria-pressed",conf.cats.has(c));upd()};
  $("#allOn").onclick=()=>{cats.forEach(c=>conf.cats.add(c));trainView(sec,el)};$("#allOff").onclick=()=>{conf.cats.clear();trainView(sec,el)};
  $("#srcSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;conf.src=b.dataset.v;trainView(sec,el)};
+ $("#lvSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;conf.lvl=b.dataset.v;trainView(sec,el)};
  $("#nSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;conf.n=+b.dataset.v;trainView(sec,el)};
  $("#go").onclick=()=>{let p=shuffle(pool());
   // keep passage/clip groups together but don't exceed n by much
@@ -247,7 +270,7 @@ function trainRun(el){const T=TRAIN,sec=T.sec;
  const s=T.items[T.i],it=byId[sec][s.id];
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
   <div class="bar"><i style="width:${100*T.i/T.items.length}%"></i></div>
-  <div class="qhead"><span class="tag"><span class="dot"></span>${catOf(sec,it.c)}</span><span class="count">${T.i+1} / ${T.items.length} · ✓ ${T.ok}</span></div>
+  <div class="qhead"><span class="tag"><span class="dot"></span>${catOf(sec,it.c)}${it.lvl===0?` · ${t("lvlBase")}`:""}</span><span class="row" style="gap:8px"><span class="count">${T.i+1} / ${T.items.length} · ✓ ${T.ok}</span>${hintBtn()}</span></div>${hintBox(sec,it)}
   ${instr(sec,it)}
   ${it.p?passageBox(sec,it):""}
   ${it.clip?clipBox(it,{playsLeft:null,showTr:s.done}):""}
@@ -262,7 +285,7 @@ function trainRun(el){const T=TRAIN,sec=T.sec;
   if(it.o2){s.ans[+b.dataset.side]=+b.dataset.o;if(s.ans[0]!=null&&s.ans[1]!=null)decide();else{$("#opts").innerHTML=optsHTML(it,s,false)}return}
   s.ans=+b.dataset.o;decide()};
  const inp=$("#openIn");if(inp&&!s.done){inp.focus();inp.onkeydown=e=>{if(e.key==="Enter"){s.ans=inp.value;if(norm(s.ans))decide()}}}
- bindPlay(el,null);
+ bindPlay(el,null);bindHint(el);
  $("#quit").onclick=()=>{T.items=T.items.slice(0,T.i+(s.done?1:0));T.i=T.items.length;trainRun(el)};
  const nx=$("#nx");if(nx)nx.onclick=()=>{T.i++;trainRun(el);window.scrollTo({top:$("#view").offsetTop-60})};
 }
@@ -325,7 +348,8 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
   <div class="qhead"><span class="label">${R.parts.length>1?`${t("part")} ${R.pi+1} ${t("of")} ${R.parts.length} · `:""}${part.name}</span><span class="row" style="gap:10px"><span class="count">${nAns}/${part.ids.length} ${t("answered")}</span><span class="timer" id="tm">${fmtT(R.end-Date.now())}</span></span></div>
   <div class="bar"><i style="width:${100*(R.i+1)/part.ids.length}%"></i></div>
-  <div class="qhead"><span class="tag"><span class="dot"></span>${R.i+1}. ${catOf(sec,it.c)}</span><span class="row" style="gap:6px"><button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
+  <div class="qhead"><span class="tag"><span class="dot"></span>${R.i+1}. ${catOf(sec,it.c)}</span><span class="row" style="gap:6px">${hintBtn()}<button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
+  ${hintBox(sec,it)}
   ${instr(sec,it)}
   ${it.p?passageBox(sec,it):""}
   ${it.clip?clipBox(it,{playsLeft:2-(R.plays[it.clip]||0),showTr:false}):""}
@@ -344,7 +368,7 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  $("#sheet").onclick=e=>{const b=e.target.closest("button");if(!b)return;R.i=+b.dataset.k;re()};
  $("#tend").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}endPart(el)};
  $("#tab").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}RUN=null;clearInterval(TICK);try{synth&&synth.cancel()}catch(x){}render()};
- bindPlay(el,R);
+ bindPlay(el,R);bindHint(el);
  clearInterval(TICK);TICK=setInterval(()=>{const left=R.end-Date.now();const tm=$("#tm");if(tm){tm.textContent=fmtT(left);tm.classList.toggle("low",left<5*60e3)}if(left<=0){clearInterval(TICK);endPart(el,true)}},500);
 }
 function endPart(el,timeout){const R=RUN;clearInterval(TICK);try{synth&&synth.cancel()}catch(e){}
