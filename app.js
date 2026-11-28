@@ -1,12 +1,12 @@
 /* Scio NPS 2027 trainer — static, progress in localStorage */
 "use strict";
 const BANK=window.BANK;
-const SECS=["vsp","mat","aj"];
+const SECS=["vsp","mats","mat","aj"];
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const LET="ABCDE",LET2="EFGH";
-const pts=x=>{const r=Math.round(x*100)/100;return S.lang==="ru"?String(r).replace(".",","):String(r)};
+const pts=x=>{const r=Math.round(x*100)/100;return S.lang!=="en"?String(r).replace(".",","):String(r)};
 
 /* ---------- storage ---------- */
 const KEY="scio2027";
@@ -20,7 +20,7 @@ function record(sec,id,ok){const st=S.stats[sec][id]||{n:0,k:0};st.n++;if(ok)st.
 
 /* ---------- i18n ---------- */
 const I={
-ru:{lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика на английском и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
+ru:{lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика (на словацком и на английском) и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
  home:"Главная",learn:"С нуля",test:"Тест",train:"Тренажёр",ref:"Справочник",hint:"Подсказка",lessonOpen:"Урок",checkSelf:n=>`Проверь себя: ${n} базовых вопросов`,level:"Уровень",lvlAll:"все",lvlBase:"базовые",startZero:"Начни с нуля",startZeroNote:"Уроки разжёвывают основы с самого начала: проценты, дроби, степени, корни, порядок действий, логику, базовую грамматику. После каждого урока — короткая проверка из простых вопросов.",lesDone:(a,b)=>`пройдено уроков: ${a} из ${b}`,baseScore:(a,b)=>`базовые: ${a}/${b}`,read:"прочитан",markRead:"Отметить как прочитанный",learnIntro:"Иди по урокам сверху вниз. Прочитай урок, потом нажми «Проверь себя». Кнопка «!» у любого вопроса даёт подсказку и сам урок.",
  foot:"Задания оригинальные, составлены для тренировки, не взяты из тестов Scio. Прогресс хранится только в этом браузере.",
  daysTo:"дней до экзамена",daysTo1:"день до экзамена",daysTo2:"дня до экзамена",examDay:"Сегодня экзамен. Удачи!",examPast:"Этот срок уже прошёл, выбери следующий.",
@@ -45,9 +45,9 @@ ru:{lead:"Подготовка к Национальным сравнитель�
  keys:"Клавиши: 1–5 выбор ответа, Enter — дальше.",
  openNote:"Открытый вопрос: впиши одно слово заглавными буквами. За ошибку баллы не снимаются.",
  an2Note:"Задание из двух частей: выбери по одному варианту в каждой колонке. Балл только за обе верные.",
- matLang:"В Словакии MAT сдаётся только на словацком. Английская версия есть у Scio в Чехии и принимается отдельными вузами — проверь, какой язык нужен твоему вузу.",
+ matLang:"В Словакии MAT сдаётся только на словацком (это раздел MAT SK). Английская версия есть у Scio в Чехии и принимается отдельными вузами — проверь, какой язык нужен твоему вузу.",
  ttsHint:"Аудио озвучивается голосом браузера (английский). На экзамене запись звучит из колонок."},
-en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics in English and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
+en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics (in Slovak and in English) and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
  home:"Home",learn:"From zero",test:"Test",train:"Trainer",ref:"Reference",hint:"Hint",lessonOpen:"Lesson",checkSelf:n=>`Check yourself: ${n} starter questions`,level:"Level",lvlAll:"all",lvlBase:"starter",startZero:"Start from zero",startZeroNote:"Lessons explain the basics from the very beginning: percentages, fractions, powers, roots, order of operations, logic, basic grammar. Each lesson ends with a short check of easy questions.",lesDone:(a,b)=>`lessons done: ${a} of ${b}`,baseScore:(a,b)=>`starter: ${a}/${b}`,read:"read",markRead:"Mark as read",learnIntro:"Work through the lessons top to bottom. Read a lesson, then press \"Check yourself\". The \"!\" button on any question gives a hint and the lesson itself.",
  foot:"All tasks are original practice items, not taken from Scio tests. Progress is stored only in this browser.",
  daysTo:"days to the exam",daysTo1:"day to the exam",daysTo2:"days to the exam",examDay:"Exam day today. Good luck!",examPast:"This term has passed; pick the next one.",
@@ -72,45 +72,78 @@ en:{lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics i
  keys:"Keys: 1–5 pick an answer, Enter for next.",
  openNote:"Open question: write one word in capital letters. No points are deducted for a wrong answer.",
  an2Note:"Two-part task: pick one option in each column. The point counts only if both are right.",
- matLang:"In Slovakia MAT is offered only in Slovak. Scio offers an English version in the Czech Republic, accepted by some universities — check which language your university needs.",
- ttsHint:"Audio is read by your browser's English voice. In the exam the recording is played through speakers."}};
+ matLang:"In Slovakia MAT is offered only in Slovak (see the MAT SK section). Scio offers an English version in the Czech Republic, accepted by some universities — check which language your university needs.",
+ ttsHint:"Audio is read by your browser's English voice. In the exam the recording is played through speakers."},
+sk:{lead:"Príprava na Národné porovnávacie skúšky Scio: VŠP, matematika (po slovensky aj po anglicky) a anglický jazyk. Testy vo formáte skúšky, trenažér s vysvetleniami, prehľad učiva a sledovanie pokroku.",
+ home:"Domov",learn:"Od nuly",test:"Test",train:"Trenažér",ref:"Prehľad",hint:"Nápoveda",lessonOpen:"Lekcia",checkSelf:n=>`Over sa: ${n} základných otázok`,level:"Úroveň",lvlAll:"všetky",lvlBase:"základné",startZero:"Začni od nuly",startZeroNote:"Lekcie vysvetľujú základy úplne od začiatku: percentá, zlomky, mocniny, odmocniny, poradie operácií, logiku, základnú gramatiku. Každá lekcia končí krátkou kontrolou z ľahkých otázok.",lesDone:(a,b)=>`prečítané lekcie: ${a} z ${b}`,baseScore:(a,b)=>`základné: ${a}/${b}`,read:"prečítané",markRead:"Označiť ako prečítané",learnIntro:"Prechádzaj lekcie zhora nadol. Prečítaj lekciu a potom stlač „Over sa“. Tlačidlo „!“ pri každej otázke ukáže nápovedu aj samotnú lekciu.",
+ foot:"Všetky úlohy sú pôvodné cvičné úlohy, nie sú prevzaté z testov Scio. Pokrok sa ukladá len v tomto prehliadači.",
+ daysTo:"dní do skúšky",daysTo1:"deň do skúšky",daysTo2:"dni do skúšky",examDay:"Dnes je skúška. Veľa šťastia!",examPast:"Tento termín už prebehol, vyber si ďalší.",
+ targetTerm:"Môj termín",terms:"Termíny NPS 2027",termNote:"Všetky termíny sú soboty. Ktoré testy sa konajú v ktorom termíne a presný koniec prihlasovania over na scio.sk: na marcový termín sa prihlasovanie zvyčajne končí začiatkom marca, neskoršie prihlásenie je drahšie.",
+ ready:"Pripravenosť",readyHow:"Pripravenosť = 40 % úspešnosť posledných odpovedí + 30 % pokrytie banky + 30 % najlepší cvičný test.",
+ acc:"úspešnosť",cov:"pokrytie",mock:"najlepší test",lv:["začiatok","na ceste","dobre","takmer pripravená","pripravená"],
+ perDay:n=>`Aby si do skúšky prešla všetky nové otázky, rieš asi ${n} denne.`,
+ todayDone:n=>`Dnes vyriešené: ${n}`,
+ open:"Otvoriť",questions:"otázok",
+ rules:"Pravidlá skúšky",
+ data:"Moje údaje",exp:"Stiahnuť pokrok",imp:"Nahrať pokrok",reset:"Vymazať všetko",resetSure:"Klikni ešte raz a celý pokrok sa vymaže",
+ cats:"Témy",all:"všetky",none:"zrušiť",src:"Aké otázky",srcAll:"všetky",srcNew:"nové",srcBad:"moje chyby",howMany:"Koľko",start:"Začať",
+ noQ:"Tomuto výberu nezodpovedajú žiadne otázky.",check:"Skontrolovať",next:"Ďalej",finish:"Ukončiť",right:"Správne",wrong:"Nesprávne",corrAns:"Správna odpoveď",
+ yourAns:"Tvoja odpoveď",noAns:"bez odpovede",expl:"Vysvetlenie",again:"Znova",toStart:"Späť na výber",
+ trainDone:"Tréning ukončený",weak:"Slabé miesta",typeAns:"Napíš odpoveď",listen:"Prehrať",listening:"Prehráva sa…",playsLeft:n=>`zostáva prehratí: ${n}`,noTTS:"Prehliadač nevie čítať nahlas. Prepis nahrávky:",showText:"Zobraziť prepis",
+ fullTest:"Režim skúšky",miniTest:"Mini test",fullDesc:"Zostaví sa z banky: rovnaké bloky úloh, ich poradie, počet, čas častí a možnosti A–D ako na skutočnom teste. Bez nápovedy, −1/3 bodu za chybu.",examN:"Skúška",task:"Úloha",tasks:"Úlohy",pctl:"Približný percentil",pctlNote:"Veľmi hrubý odhad: predpokladáme, že priemerný účastník získa asi 40 % z maxima. Skutočný percentil závisí od toho, kto test v danom termíne písal.",byBlock:"Podľa blokov",sheetH:"Odpoveďový hárok",examRules:"Ako na skúške: k predchádzajúcej časti sa nedá vrátiť, nápoveda nie je, nesprávna odpoveď s výberom stojí −1/3 bodu, vynechaná 0.",miniDesc:"Tretina rozsahu a času: dobré na každý deň.",
+ part:"Časť",of:"z",prev:"Späť",flag:"Označiť",unflag:"Zrušiť označenie",clear:"Vymazať odpoveď",endPart:"Ukončiť časť",endTest:"Odovzdať test",sure:"Klikni ešte raz na potvrdenie",
+ answered:"zodpovedané",nextPart:"Ďalšia časť",partBreak:"Časť je ukončená. Ako na skúške, k predchádzajúcej časti sa už nedá vrátiť.",timeUp:"Čas vypršal",
+ result:"Výsledok",points:"bodov",okN:"správne",badN:"nesprávne",skipN:"vynechané",byCat:"Podľa tém",review:"Rozbor",filtAll:"všetky",filtBad:"chyby a vynechané",filtOk:"správne",
+ history:"História testov",noHist:"Zatiaľ žiadne testy.",running:"Prebieha test",resume:"Pokračovať",abandon:"Prerušiť test",
+ stats:"Úspešnosť podľa tém",seen:"vyriešené",lastWrong:"aktuálne chyby",
+ keys:"Klávesy: 1–5 výber odpovede, Enter ďalej.",
+ openNote:"Otvorená otázka: napíš jedno slovo veľkými písmenami. Za chybu sa body neodpočítavajú.",
+ an2Note:"Úloha z dvoch častí: vyber po jednej možnosti v každom stĺpci. Bod získaš, len ak sú správne obe.",
+ matLang:"Na Slovensku sa MAT píše len po slovensky (sekcia MAT SK). Anglickú verziu ponúka Scio v Česku a uznávajú ju niektoré vysoké školy: over si, aký jazyk potrebuje tvoja škola.",
+ ttsHint:"Nahrávku číta anglický hlas prehliadača. Na skúške znie nahrávka z reproduktorov.",
+ fallback:"Vysvetlenia, lekcie a prehľad zatiaľ nie sú preložené do slovenčiny, preto sa zobrazujú po anglicky."}};
+
 const t=(k,...a)=>{const v=(I[S.lang]||I.ru)[k];return typeof v==="function"?v(...a):(v??k)};
-const L=o=>o==null?"":typeof o==="string"?o:(o[S.lang]||o.ru||"");
+const T3=(ru,en,sk)=>S.lang==="sk"?sk:S.lang==="ru"?ru:en;
+const LOC=()=>S.lang==="ru"?"ru-RU":S.lang==="sk"?"sk-SK":"en-GB";
+const L=o=>o==null?"":typeof o==="string"?o:(o[S.lang]||(S.lang==="sk"?o.en:"")||o.ru||"");
 
 /* ---------- section meta ---------- */
 const META={
- vsp:{name:"VŠP",c:"var(--vsp)",full:{ru:"Všeobecné študijné predpoklady — общие учебные предпосылки",en:"Všeobecné študijné predpoklady — general study aptitude"},lang:{ru:"на словацком",en:"in Slovak"},
-  parts:{ru:["1-я часть: вербальная, 33 задания, 35 мин","2-я часть: аналитическая и числовая, 33 задания, 50 мин"],en:["Part 1: verbal, 33 tasks, 35 min","Part 2: analytical & numerical, 33 tasks, 50 min"]}},
- mat:{name:"MAT",c:"var(--mat)",full:{ru:"Matematika — математика (английская версия)",en:"Mathematics (English version)"},lang:{ru:"на английском",en:"in English"},parts:{ru:["30 заданий, 90 мин"],en:["30 tasks, 90 min"]}},
- aj:{name:"AJ",c:"var(--aj)",full:{ru:"Anglický jazyk — английский язык",en:"English language"},lang:{ru:"на английском",en:"in English"},parts:{ru:["60 заданий: аудирование 22 мин, чтение 20 мин, языковые средства 20 мин"],en:["60 tasks: listening 22 min, reading 20 min, use of English 20 min"]}}};
+ vsp:{name:"VŠP",c:"var(--vsp)",full:{ru:"Všeobecné študijné predpoklady — общие учебные предпосылки",en:"Všeobecné študijné predpoklady — general study aptitude",sk:"Všeobecné študijné predpoklady"},lang:{ru:"на словацком",en:"in Slovak",sk:"po slovensky"},
+  parts:{ru:["1-я часть: вербальная, 33 задания, 35 мин","2-я часть: аналитическая и числовая, 33 задания, 50 мин"],en:["Part 1: verbal, 33 tasks, 35 min","Part 2: analytical & numerical, 33 tasks, 50 min"],sk:["1. časť: verbálna, 33 úloh, 35 min","2. časť: analytická a číselná, 33 úloh, 50 min"]}},
+ mats:{name:"MAT SK",c:"var(--mats)",full:{ru:"Matematika — математика на словацком (так её сдают в Словакии)",en:"Matematika — mathematics in Slovak (the version taken in Slovakia)",sk:"Matematika — slovenská verzia testu"},lang:{ru:"на словацком",en:"in Slovak",sk:"po slovensky"},parts:{ru:["35 заданий, 90 мин"],en:["35 tasks, 90 min"],sk:["35 úloh, 90 min"]}},
+ mat:{name:"MAT EN",c:"var(--mat)",full:{ru:"Mathematics — математика на английском (версия Scio CZ)",en:"Mathematics in English (Scio CZ version)",sk:"Mathematics — matematika po anglicky (verzia Scio CZ)"},lang:{ru:"на английском",en:"in English",sk:"po anglicky"},parts:{ru:["30 заданий, 90 мин"],en:["30 tasks, 90 min"],sk:["30 úloh, 90 min"]}},
+ aj:{name:"AJ",c:"var(--aj)",full:{ru:"Anglický jazyk — английский язык",en:"English language",sk:"Anglický jazyk"},lang:{ru:"на английском",en:"in English",sk:"po anglicky"},parts:{ru:["60 заданий: аудирование 22 мин, чтение 20 мин, языковые средства 20 мин"],en:["60 tasks: listening 22 min, reading 20 min, use of English 20 min"],sk:["60 úloh: počúvanie 22 min, čítanie 20 min, jazykové prostriedky 20 min"]}}};
 const INSTR={
- syn:{ru:"Выбери слово, наиболее близкое по значению к подчёркнутому.",en:"Choose the word closest in meaning to the underlined one."},
- ant:{ru:"Выбери слово с противоположным значением.",en:"Choose the word with the opposite meaning."},
- an:{ru:"Выбери пару с тем же отношением, что и в заданной паре (порядок важен).",en:"Choose the pair with the same relationship as the given pair (order matters)."},
- an2:{ru:"Дополни аналогию: одно слово из левой и одно из правой колонки.",en:"Complete the analogy: one word from the left and one from the right column."},
- dop:{ru:"Выбери вариант, который лучше всего дополняет предложение.",en:"Choose the option that best completes the sentence."},
- txt:{ru:"Прочитай текст и ответь на вопрос.",en:"Read the text and answer the question."},
- cmp:{ru:"Сравни величины A и B.",en:"Compare quantities A and B."},
- suf:{ru:"Реши, хватает ли данных (1) и (2), чтобы ответить на вопрос.",en:"Decide whether statements (1) and (2) are enough to answer the question."},
- listen:{ru:"Прослушай запись и ответь на вопрос.",en:"Listen to the recording and answer the question."},
- read:{ru:"Прочитай текст и выбери один верный ответ.",en:"Read the text and choose one correct answer."},
- vocab:{ru:"Что значит выделенное слово или выражение?",en:"What does the underlined word or phrase mean?"},
- gram:{ru:"Выбери вариант, который правильно заполняет пропуск.",en:"Choose the option that correctly fills the gap."},
- dop2:{ru:"Выбери пару слов, которая лучше всего заполняет оба пропуска.",en:"Choose the pair of words that best fills both gaps."},
- synant:{ru:"Выбери синоним (A–D) и антоним (E–H) подчёркнутого слова.",en:"Choose a synonym (A–D) and an antonym (E–H) of the underlined word."},
- odd:{ru:"Какая часть текста не относится к нему по смыслу или логике?",en:"Which part of the text does not belong to it?"},
- vypl:{ru:"Выбери утверждение, которое обязательно следует из текста.",en:"Choose the statement that necessarily follows from the text."},
- cmp2:{ru:"Прочитай два текста и ответь на вопрос.",en:"Read both texts and answer the question."},
- graf:{ru:"Ответь по графику.",en:"Answer using the chart."},
- tab:{ru:"Ответь по таблице.",en:"Answer using the table."},
- vyraz:{ru:"Посчитай по определению операции.",en:"Work it out from the definition of the operation."},
- lgs:{ru:"Общие условия действуют для всех вопросов набора, условие «Ak navyše platí» — только для этого вопроса.",en:"The shared conditions apply to every question in the set; \"Ak navyše platí\" applies only to this one."},
- match:{ru:"Какому тексту (A–D) соответствует утверждение? Один текст можно выбирать несколько раз.",en:"Which text (A–D) does the statement refer to? A text may be chosen more than once."},
- conv:{ru:"Выбери самую уместную реакцию.",en:"Choose the most appropriate response."},
- cloze:{ru:"Выбери слово, которое лучше всего подходит в пропуск в тексте.",en:"Choose the word that best fits the gap in the text."},
- open:{ru:"Впиши ОДНО слово заглавными буквами. Если в скобках дано слово, образуй от него нужную форму.",en:"Write ONE word in capitals. If a word is given in brackets, form the right word from it."}};
+ syn:{ru:"Выбери слово, наиболее близкое по значению к подчёркнутому.",en:"Choose the word closest in meaning to the underlined one.",sk:"Vyber slovo s najbližším významom k podčiarknutému."},
+ ant:{ru:"Выбери слово с противоположным значением.",en:"Choose the word with the opposite meaning.",sk:"Vyber slovo s opačným významom."},
+ an:{ru:"Выбери пару с тем же отношением, что и в заданной паре (порядок важен).",en:"Choose the pair with the same relationship as the given pair (order matters).",sk:"Vyber dvojicu s rovnakým vzťahom ako v zadanej dvojici (na poradí záleží)."},
+ an2:{ru:"Дополни аналогию: одно слово из левой и одно из правой колонки.",en:"Complete the analogy: one word from the left and one from the right column.",sk:"Doplň analógiu: jedno slovo z ľavého a jedno z pravého stĺpca."},
+ dop:{ru:"Выбери вариант, который лучше всего дополняет предложение.",en:"Choose the option that best completes the sentence.",sk:"Vyber možnosť, ktorá najlepšie dopĺňa vetu."},
+ txt:{ru:"Прочитай текст и ответь на вопрос.",en:"Read the text and answer the question.",sk:"Prečítaj text a odpovedz na otázku."},
+ cmp:{ru:"Сравни величины A и B.",en:"Compare quantities A and B.",sk:"Porovnaj veličiny A a B."},
+ suf:{ru:"Реши, хватает ли данных (1) и (2), чтобы ответить на вопрос.",en:"Decide whether statements (1) and (2) are enough to answer the question.",sk:"Rozhodni, či údaje (1) a (2) stačia na zodpovedanie otázky."},
+ listen:{ru:"Прослушай запись и ответь на вопрос.",en:"Listen to the recording and answer the question.",sk:"Vypočuj si nahrávku a odpovedz na otázku."},
+ read:{ru:"Прочитай текст и выбери один верный ответ.",en:"Read the text and choose one correct answer.",sk:"Prečítaj text a vyber jednu správnu odpoveď."},
+ vocab:{ru:"Что значит выделенное слово или выражение?",en:"What does the underlined word or phrase mean?",sk:"Čo znamená podčiarknuté slovo alebo výraz?"},
+ gram:{ru:"Выбери вариант, который правильно заполняет пропуск.",en:"Choose the option that correctly fills the gap.",sk:"Vyber možnosť, ktorá správne dopĺňa medzeru."},
+ dop2:{ru:"Выбери пару слов, которая лучше всего заполняет оба пропуска.",en:"Choose the pair of words that best fills both gaps.",sk:"Vyber dvojicu slov, ktorá najlepšie dopĺňa obe medzery."},
+ synant:{ru:"Выбери синоним (A–D) и антоним (E–H) подчёркнутого слова.",en:"Choose a synonym (A–D) and an antonym (E–H) of the underlined word.",sk:"Vyber synonymum (A–D) a antonymum (E–H) podčiarknutého slova."},
+ odd:{ru:"Какая часть текста не относится к нему по смыслу или логике?",en:"Which part of the text does not belong to it?",sk:"Ktorá časť textu doň obsahovo alebo logicky nepatrí?"},
+ vypl:{ru:"Выбери утверждение, которое обязательно следует из текста.",en:"Choose the statement that necessarily follows from the text.",sk:"Vyber tvrdenie, ktoré z textu nutne vyplýva."},
+ cmp2:{ru:"Прочитай два текста и ответь на вопрос.",en:"Read both texts and answer the question.",sk:"Prečítaj oba texty a odpovedz na otázku."},
+ graf:{ru:"Ответь по графику.",en:"Answer using the chart.",sk:"Odpovedz podľa grafu."},
+ tab:{ru:"Ответь по таблице.",en:"Answer using the table.",sk:"Odpovedz podľa tabuľky."},
+ vyraz:{ru:"Посчитай по определению операции.",en:"Work it out from the definition of the operation.",sk:"Vypočítaj podľa definície operácie."},
+ lgs:{ru:"Общие условия действуют для всех вопросов набора, условие «Ak navyše platí» — только для этого вопроса.",en:"The shared conditions apply to every question in the set; \"Ak navyše platí\" applies only to this one.",sk:"Spoločné podmienky platia pre všetky otázky skupiny, podmienka „Ak navyše platí“ len pre túto otázku."},
+ match:{ru:"Какому тексту (A–D) соответствует утверждение? Один текст можно выбирать несколько раз.",en:"Which text (A–D) does the statement refer to? A text may be chosen more than once.",sk:"Ku ktorému textu (A–D) patrí tvrdenie? Text možno vybrať aj viackrát."},
+ conv:{ru:"Выбери самую уместную реакцию.",en:"Choose the most appropriate response.",sk:"Vyber najvhodnejšiu reakciu."},
+ cloze:{ru:"Выбери слово, которое лучше всего подходит в пропуск в тексте.",en:"Choose the word that best fits the gap in the text.",sk:"Vyber slovo, ktoré najlepšie pasuje do medzery v texte."},
+ open:{ru:"Впиши ОДНО слово заглавными буквами. Если в скобках дано слово, образуй от него нужную форму.",en:"Write ONE word in capitals. If a word is given in brackets, form the right word from it.",sk:"Napíš JEDNO slovo veľkými písmenami. Ak je v zátvorke slovo, utvor z neho správny tvar."}};
 const TERMS=[["2027-01-30"],["2027-02-20"],["2027-03-20"],["2027-04-24"]];
-const fmtDate=s=>{const d=new Date(s+"T08:00:00");return d.toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{day:"numeric",month:"long",year:"numeric"})};
+const fmtDate=s=>{const d=new Date(s+"T08:00:00");return d.toLocaleDateString(LOC(),{day:"numeric",month:"long",year:"numeric"})};
+["LESSONS","HINTS","HINT_LES"].forEach(k=>{window[k]=window[k]||{};if(!window[k].mats)window[k].mats=window[k].mat});if(window.REF&&!window.REF.mats)window.REF.mats=window.REF.mat;
 const byId={};SECS.forEach(s=>{byId[s]={};BANK[s].items.forEach(it=>byId[s][it.id]=it)});
 const catOf=(sec,c)=>L(BANK[sec].cats[c]);
 
@@ -126,7 +159,7 @@ function readiness(sec){
 }
 const lvl=r=>t("lv")[r<25?0:r<50?1:r<70?2:r<85?3:4];
 function daysLeft(){const d=new Date(TERMS[S.target][0]+"T08:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/864e5)}
-const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):(n%10===1&&n%100!==11?t("daysTo1"):(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?t("daysTo2"):t("daysTo"));
+const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):S.lang==="sk"?(n===1?t("daysTo1"):n>=2&&n<=4?t("daysTo2"):t("daysTo")):(n%10===1&&n%100!==11?t("daysTo1"):(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?t("daysTo2"):t("daysTo"));
 
 /* ---------- routing ---------- */
 let RUN=null,TRAIN=null;const TCONF={};
@@ -136,13 +169,13 @@ function go(h){if(location.hash!==h)location.hash=h;else render()}
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
 function tabs(){const r=route();
  $("#tabs").innerHTML=`<a href="#home" style="--c:var(--accent)" aria-selected="${r.sec==="home"}">${t("home")}</a>`+SECS.map(s=>`<a href="#${s}-learn" style="--c:${META[s].c}" aria-selected="${r.sec===s}"><span class="dot"></span>${META[s].name}</a>`).join("")}
-function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":"Scio NPS 2027 – practice";
+function render(){document.documentElement.lang=S.lang;document.title=S.lang==="ru"?"Scio NPS 2027 – тренажёр":S.lang==="sk"?"Scio NPS 2027 – trenažér":"Scio NPS 2027 – practice";
  $("#lead").textContent=t("lead");$("#foot").textContent=t("foot");
  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
  tabs();const r=route();const app=$("#app");
  if(r.sec==="home"){app.innerHTML=homeView();bindHome();return}
  const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["learn","train","test","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
- const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}</section>`;
+ const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}${S.lang==="sk"?`<p class="small">${t("fallback")}</p>`:""}</section>`;
  app.innerHTML=head+sub+`<div id="view" style="display:flex;flex-direction:column;gap:20px"></div>`;
  ({learn:learnView,test:testView,train:trainView,ref:refView})[r.view](r.sec,$("#view"));
 }
@@ -167,12 +200,14 @@ function homeView(){
  <section class="panel"><h2>${t("startZero")}</h2><p class="note">${t("startZeroNote")}</p><div class="tiles">${SECS.map(s=>{const LS=window.LESSONS[s]||[];const d=LS.filter(l=>S.les[l.id]).length;return `<a class="tile" href="#${s}-learn" style="--c:${META[s].c}"><h3>${META[s].name}</h3><span class="small">${t("lesDone",d,LS.length)}</span><div class="mini"><i style="width:${LS.length?100*d/LS.length:0}%"></i></div></a>`}).join("")}</div></section>
  <section class="panel"><h2>${t("ready")}</h2><div class="tiles">${tiles}</div><p class="small">${t("readyHow")}</p></section>
  <section class="panel"><h2>${t("terms")}</h2>
-  <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${S.target===i}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB",{weekday:"long"})}</span><b>${fmtDate(d)}</b>${i===2?`<span class="small">${S.lang==="ru"?"целевой срок":"target term"}</span>`:""}</button>`}).join("")}</div>
+  <div class="dates" id="terms">${TERMS.map(([d],i)=>{const past=new Date(d+"T12:00:00")<new Date();return `<button class="date ${past?"past":""}" data-i="${i}" aria-pressed="${S.target===i}"><span class="label">${new Date(d+"T08:00:00").toLocaleDateString(LOC(),{weekday:"long"})}</span><b>${fmtDate(d)}</b>${i===2?`<span class="small">${T3("целевой срок","target term","cieľový termín")}</span>`:""}</button>`}).join("")}</div>
   <p class="note">${t("termNote")}</p>
-  <div class="tw"><table><thead><tr><th>${S.lang==="ru"?"Тест":"Test"}</th><th>${S.lang==="ru"?"Время":"Time"}</th><th>${S.lang==="ru"?"Язык":"Language"}</th></tr></thead><tbody>
-   <tr><th>VŠP</th><td>85 ${S.lang==="ru"?"мин (35 + 50)":"min (35 + 50)"}</td><td>${S.lang==="ru"?"словацкий":"Slovak"}</td></tr>
-   <tr><th>MAT</th><td>90 ${S.lang==="ru"?"мин":"min"}</td><td>${S.lang==="ru"?"в SK — словацкий; английская версия — Scio CZ":"SK: Slovak; English version via Scio CZ"}</td></tr>
-   <tr><th>AJ</th><td>60 ${S.lang==="ru"?"мин":"min"}</td><td>${S.lang==="ru"?"английский":"English"}</td></tr></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>${T3("Тест","Test","Test")}</th><th>${T3("Заданий и время","Tasks & time","Úlohy a čas")}</th><th>${T3("Язык","Language","Jazyk")}</th></tr></thead><tbody>
+   <tr><th>VŠP</th><td>66 · 85 ${T3("мин (35 + 50)","min (35 + 50)","min (35 + 50)")}</td><td>${T3("словацкий","Slovak","slovenčina")}</td></tr>
+   <tr><th>MAT SK</th><td>35 · 90 ${T3("мин","min","min")}*</td><td>${T3("словацкий (так сдают в Словакии)","Slovak (the version taken in Slovakia)","slovenčina (verzia na Slovensku)")}</td></tr>
+   <tr><th>MAT EN</th><td>30 · 90 ${T3("мин","min","min")}</td><td>${T3("английский (Scio CZ)","English (Scio CZ)","angličtina (Scio CZ)")}</td></tr>
+   <tr><th>AJ</th><td>60 · 62 ${T3("мин (22 + 20 + 20)","min (22 + 20 + 20)","min (22 + 20 + 20)")}</td><td>${T3("английский","English","angličtina")}</td></tr></tbody></table></div>
+  <p class="small">* ${T3("Время словацкой MAT в нашем тренажёре — 90 минут; точное время проверь в своём профиле на scio.sk.","We use 90 minutes for Slovak MAT; check the exact time in your scio.sk profile.","Pre slovenskú MAT používame 90 minút; presný čas si over vo svojom profile na scio.sk.")}</p>
  </section>
  ${rulesHTML()}
  <section class="panel"><h2>${t("data")}</h2><div class="row"><button class="btn ghost sm" id="exp">${t("exp")}</button><label class="btn ghost sm" style="cursor:pointer">${t("imp")}<input type="file" id="imp" accept="application/json" hidden></label><button class="btn ghost sm" id="rst">${t("reset")}</button></div></section>`;
@@ -183,17 +218,17 @@ function bindHome(){
  $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(x=>{try{const d=JSON.parse(x);if(d&&d.stats){Object.assign(S,d);save();render()}}catch(err){}})};
  $("#rst").onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){localStorage.removeItem(KEY);location.reload();return}b.dataset.sure=1;b.textContent=t("resetSure")};
 }
-function rulesHTML(){const ru=S.lang==="ru";
+function rulesHTML(){const T=T3;
  const li=a=>"<ul class='rules'>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
  return `<section class="panel" id="rules"><h2>${t("rules")}</h2>
- <h3>${ru?"Баллы":"Scoring"}</h3>${li(ru?["Верный ответ: <b>+1</b> балл.","Неверный ответ в задании с выбором: <b>−1/3</b> балла.","Без ответа: 0. Два отмеченных варианта считаются как без ответа.","В каждом задании с выбором ровно один верный вариант.","Двухчастные задания VŠP (аналогии из 2 частей): балл только если обе части верны; обе отмечены, но есть ошибка — −1/3; отмечена одна часть — 0.","Открытые вопросы в конце языковых тестов: за ошибку ничего не вычитается — всегда пиши ответ."]:["Correct answer: <b>+1</b> point.","Wrong answer in a multiple-choice task: <b>−1/3</b> point.","No answer: 0. Two marked options count as no answer.","Every multiple-choice task has exactly one correct option.","Two-part VŠP tasks: the point counts only if both parts are right; both marked with a mistake: −1/3; only one part marked: 0.","Open questions at the end of language tests: nothing is deducted for a wrong answer — always write something."])}
- <h3>${ru?"Когда угадывать":"When to guess"}</h3>
- <p class="note">${ru?"При 5 вариантах случайная догадка даёт в среднем 1/5 − 4/5·1/3 ≈ −0,07 балла, при 4 вариантах — ровно 0. Если ты уверенно исключила хотя бы один вариант, догадка уже выгодна. Совсем не знаешь — пропускай.":"With 5 options a blind guess is worth 1/5 − 4/5·1/3 ≈ −0.07 points on average; with 4 options exactly 0. Once you can confidently rule out at least one option, guessing pays off. If you have no idea, skip."}</p>
- <h3>${ru?"Время":"Timing"}</h3>${li(ru?["VŠP — 85 мин в двух частях: 35 мин (вербальная) и 50 мин (аналитическая и числовая). Возвращаться к прошлой части или заглядывать в следующую запрещено.","MAT (английская версия) — 30 заданий A–D, 90 мин, есть чистые листы для черновика. Калькулятор, линейку и циркуль приносить нельзя.","AJ — 60 заданий за 62 мин в трёх частях: аудирование (22 мин, каждая запись звучит дважды), чтение (20 мин), языковые средства (20 мин). Открытые ответы пиши заглавными печатными буквами.","За 5 минут до конца администратор предупреждает. Выйти можно только после окончания."]:["VŠP — 85 min in two parts: 35 min (verbal) and 50 min (analytical & numerical). Going back to a previous part or looking ahead is forbidden.","MAT (English version) — 30 tasks A–D, 90 min, blank sheets for notes are provided. No calculator, ruler or compasses.","AJ — 60 tasks in 62 min, three parts: listening (22 min, each recording is played twice), reading (20 min), use of English (20 min). Write open answers in block capitals.","The administrator warns 5 minutes before the end. You may leave only after the test ends."])}
- <h3>${ru?"Бланк ответов":"Answer sheet"}</h3>${li(ru?["Отмечай ответы только в бланке, крестиком по диагоналям квадратика, не выходя за края.","Исправление: закрась весь квадратик целиком и поставь крестик в другом. Вернуть закрашенный ответ нельзя.","Пиши чёрным микромаркером (выдают) или яркой чёрной ручкой. Никаких других пометок в бланке."]:["Mark answers only on the answer sheet, with a cross along the square's diagonals, staying inside the edges.","To correct: fill the whole square and put a cross in another. A filled answer cannot be restored.","Use the black micro-marker provided or a bold black pen. No other marks on the sheet."])}
- <h3>${ru?"Взять с собой / нельзя":"Bring / do not bring"}</h3>${li(ru?["Взять: удостоверение личности или паспорт (действительный!), запасной чёрный маркер или ручку, питьё без этикетки, резинку для волос — уши должны быть открыты весь экзамен.","Нельзя: телефон в руках (удаление сразу, даже за вибрацию — выключи до входа), любые часы, наушники, калькулятор (кроме химии), свои бумаги, книги, линейку и циркуль.","Приходи заранее: здание открывается не позже чем за 20 минут до начала, опоздавших не пускают.","Без действительного документа экзамен сдать дадут, но результат нельзя будет использовать при поступлении."]:["Bring: a valid ID card or passport, a spare black marker or pen, a drink without a label, a hair tie — both ears must stay visible.","Do not bring or use: your phone (instant removal, even for a vibration — switch it off before entering), any watch, earphones, a calculator (except chemistry), your own paper, books, ruler or compasses.","Arrive early: the building opens at least 20 minutes before the start; latecomers are not admitted.","Without a valid ID you may sit the exam, but the result cannot be used for admission."])}
- <h3>${ru?"После экзамена":"After the exam"}</h3>${li(ru?["Вечером в день экзамена: задания и ключ ответов в личном профиле на scio.sk, можно подать замечания.","Через несколько дней: копии бланков и набранные баллы (2 дня на возражения).","До 14 дней: подробные результаты и перцентиль."]:["Evening of the exam day: the tasks and answer key in your profile on scio.sk; comments can be submitted.","A few days later: copies of answer sheets and raw scores (2 days for objections).","Within 14 days: detailed results and percentile."])}
- <p class="small">${ru?"По памятке Scio для участников NPS 2026/2027. Полный текст — в личном профиле и на scio.sk.":"Based on Scio's NPS 2026/2027 participant guide. Full text in your profile and on scio.sk."}</p></section>`}
+ <h3>${T("Баллы","Scoring","Body")}</h3>${li(T(["Верный ответ: <b>+1</b> балл.","Неверный ответ в задании с выбором: <b>−1/3</b> балла.","Без ответа: 0. Два отмеченных варианта считаются как без ответа.","В каждом задании с выбором ровно один верный вариант.","Двухчастные задания VŠP (синоним + антоним): балл только если обе части верны; обе отмечены, но есть ошибка — −1/3; отмечена одна часть — 0.","Открытые вопросы в конце теста AJ: за ошибку ничего не вычитается — всегда пиши ответ."],["Correct answer: <b>+1</b> point.","Wrong answer in a multiple-choice task: <b>−1/3</b> point.","No answer: 0. Two marked options count as no answer.","Every multiple-choice task has exactly one correct option.","Two-part VŠP tasks (synonym + antonym): the point counts only if both parts are right; both marked with a mistake: −1/3; only one part marked: 0.","Open questions at the end of the AJ test: nothing is deducted for a wrong answer — always write something."],["Správna odpoveď: <b>+1</b> bod.","Nesprávna odpoveď v úlohe s výberom: <b>−1/3</b> bodu.","Bez odpovede: 0. Dve označené možnosti sa počítajú ako bez odpovede.","Každá úloha s výberom má práve jednu správnu možnosť.","Dvojdielne úlohy VŠP (synonymum + antonymum): bod len ak sú správne obe časti; obe označené, no s chybou: −1/3; označená len jedna časť: 0.","Otvorené otázky na konci testu AJ: za chybu sa nič neodpočítava, odpoveď preto vždy napíš."]))}
+ <h3>${T("Когда угадывать","When to guess","Kedy tipovať")}</h3>
+ <p class="note">${T("При 5 вариантах случайная догадка даёт в среднем 1/5 − 4/5·1/3 ≈ −0,07 балла, при 4 вариантах — ровно 0. Если ты уверенно исключила хотя бы один вариант, догадка уже выгодна. Совсем не знаешь — пропускай.","With 5 options a blind guess is worth 1/5 − 4/5·1/3 ≈ −0.07 points on average; with 4 options exactly 0. Once you can confidently rule out at least one option, guessing pays off. If you have no idea, skip.","Pri 5 možnostiach dáva náhodný tip v priemere 1/5 − 4/5·1/3 ≈ −0,07 bodu, pri 4 možnostiach presne 0. Ak s istotou vylúčiš aspoň jednu možnosť, tip sa už oplatí. Ak vôbec nevieš, vynechaj.")}</p>
+ <h3>${T("Время","Timing","Čas")}</h3>${li(T(["VŠP — 66 заданий, 85 мин в двух частях: 35 мин (вербальная) и 50 мин (аналитическая и числовая). Возвращаться к прошлой части или заглядывать в следующую запрещено.","MAT в Словакии — на словацком, 35 заданий A–D. Английская версия (Scio CZ) — 30 заданий, 90 мин. Есть чистые листы для черновика; калькулятор, линейку и циркуль приносить нельзя.","AJ — 60 заданий за 62 мин в трёх частях: аудирование (22 мин, каждая запись звучит дважды), чтение (20 мин), языковые средства (20 мин). Открытые ответы пиши заглавными печатными буквами.","За 5 минут до конца администратор предупреждает. Выйти можно только после окончания."],["VŠP — 66 tasks, 85 min in two parts: 35 min (verbal) and 50 min (analytical & numerical). Going back to a previous part or looking ahead is forbidden.","MAT in Slovakia is in Slovak, 35 tasks A–D. The English version (Scio CZ) has 30 tasks in 90 min. Blank sheets for notes are provided; no calculator, ruler or compasses.","AJ — 60 tasks in 62 min, three parts: listening (22 min, each recording is played twice), reading (20 min), use of English (20 min). Write open answers in block capitals.","The administrator warns 5 minutes before the end. You may leave only after the test ends."],["VŠP — 66 úloh, 85 min v dvoch častiach: 35 min (verbálna) a 50 min (analytická a číselná). Vracať sa k predchádzajúcej časti alebo nazerať do ďalšej je zakázané.","MAT na Slovensku je po slovensky, 35 úloh A–D. Anglická verzia (Scio CZ) má 30 úloh za 90 min. Dostaneš čisté papiere na poznámky; kalkulačka, pravítko a kružidlo nie sú povolené.","AJ — 60 úloh za 62 min v troch častiach: počúvanie (22 min, každá nahrávka zaznie dvakrát), čítanie (20 min), jazykové prostriedky (20 min). Otvorené odpovede píš veľkými tlačenými písmenami.","5 minút pred koncom administrátor upozorní. Odísť možno až po skončení testu."]))}
+ <h3>${T("Бланк ответов","Answer sheet","Odpoveďový hárok")}</h3>${li(T(["Отмечай ответы только в бланке, крестиком по диагоналям квадратика, не выходя за края.","Исправление: закрась весь квадратик целиком и поставь крестик в другом. Вернуть закрашенный ответ нельзя.","Пиши чёрным микромаркером (выдают) или яркой чёрной ручкой. Никаких других пометок в бланке."],["Mark answers only on the answer sheet, with a cross along the square's diagonals, staying inside the edges.","To correct: fill the whole square and put a cross in another. A filled answer cannot be restored.","Use the black micro-marker provided or a bold black pen. No other marks on the sheet."],["Odpovede označuj len v hárku, krížikom cez uhlopriečky štvorčeka, bez prekročenia okrajov.","Oprava: celý štvorček vyfarbi a krížik daj do iného. Vyfarbenú odpoveď už nemožno vrátiť.","Píš čiernym mikrofixom (dostaneš ho) alebo výrazným čiernym perom. Žiadne iné značky do hárku."]))}
+ <h3>${T("Взять с собой / нельзя","Bring / do not bring","Čo si vziať / čo nie")}</h3>${li(T(["Взять: удостоверение личности или паспорт (действительный!), запасной чёрный маркер или ручку, питьё без этикетки, резинку для волос — уши должны быть открыты весь экзамен.","Нельзя: телефон в руках (удаление сразу, даже за вибрацию — выключи до входа), любые часы, наушники, калькулятор (кроме химии), свои бумаги, книги, линейку и циркуль.","Приходи заранее: здание открывается не позже чем за 20 минут до начала, опоздавших не пускают.","Без действительного документа экзамен сдать дадут, но результат нельзя будет использовать при поступлении."],["Bring: a valid ID card or passport, a spare black marker or pen, a drink without a label, a hair tie — both ears must stay visible.","Do not bring or use: your phone (instant removal, even for a vibration — switch it off before entering), any watch, earphones, a calculator (except chemistry), your own paper, books, ruler or compasses.","Arrive early: the building opens at least 20 minutes before the start; latecomers are not admitted.","Without a valid ID you may sit the exam, but the result cannot be used for admission."],["Vziať si: platný občiansky preukaz alebo pas, náhradný čierny fix alebo pero, nápoj bez etikety, gumičku do vlasov: uši musia byť počas celej skúšky odkryté.","Nesmieš mať: mobil v ruke (okamžité vylúčenie, aj za vibráciu, vypni ho pred vstupom), akékoľvek hodinky, slúchadlá, kalkulačku (okrem chémie), vlastné papiere, knihy, pravítko a kružidlo.","Príď včas: budova sa otvára najneskôr 20 minút pred začiatkom, oneskorencov nepustia.","Bez platného dokladu skúšku písať môžeš, ale výsledok nebude možné použiť pri prijímaní."]))}
+ <h3>${T("После экзамена","After the exam","Po skúške")}</h3>${li(T(["Вечером в день экзамена: задания и ключ ответов в личном профиле на scio.sk, можно подать замечания.","Через несколько дней: копии бланков и набранные баллы (2 дня на возражения).","До 14 дней: подробные результаты и перцентиль."],["Evening of the exam day: the tasks and answer key in your profile on scio.sk; comments can be submitted.","A few days later: copies of answer sheets and raw scores (2 days for objections).","Within 14 days: detailed results and percentile."],["Večer v deň skúšky: úlohy a kľúč správnych odpovedí v osobnom profile na scio.sk, môžeš podať pripomienky.","O niekoľko dní: kópie hárkov a získané body (2 dni na námietky).","Do 14 dní: podrobné výsledky a percentil."]))}
+ <p class="small">${T("По памятке Scio для участников NPS 2026/2027. Полный текст — в личном профиле и на scio.sk.","Based on Scio's NPS 2026/2027 participant guide. Full text in your profile and on scio.sk.","Podľa pokynov Scio pre účastníkov NPS 2026/2027. Celý text nájdeš v profile a na scio.sk.")}</p></section>`}
 
 /* ---------- question rendering ---------- */
 let VOICES=[];const synth=window.speechSynthesis;
@@ -335,15 +370,16 @@ function buildTest(sec,mini){const items=BANK[sec].items;const f=c=>items.filter
   const p2=[...sample(sec,f("log"),r(3)),...sample(sec,f("seq"),r(5)),...sample(sec,f("cod"),r(3)),...sample(sec,items.filter(it=>it.c==="ord"&&!it.p),r(2)),...grpA,
    ...sample(sec,f("num"),r(7)),...sample(sec,f("cmp"),r(4)),...sample(sec,f("suf"),r(3)),...tab];
   return [{name:L(META.vsp.parts)[0],ids:p1.map(x=>x.id),min:Math.round(35*m)},{name:L(META.vsp.parts)[1],ids:p2.map(x=>x.id),min:Math.round(50*m)}]}
- if(sec==="mat"){const cats=Object.keys(BANK.mat.cats);const ids=cats.flatMap(c=>sample(sec,f(c),mini?1:3)).map(x=>x.id);return [{name:L(META.mat.parts)[0].replace("30",ids.length).replace("90",Math.round(90*m)),ids,min:Math.round(90*m)}]}
+ if(sec==="mat"||sec==="mats"){const cats=Object.keys(BANK[sec].cats);const ids=cats.flatMap(c=>sample(sec,f(c),mini?1:3)).map(x=>x.id);return [{name:L(META[sec].parts)[0].replace("30",ids.length).replace("90",Math.round(90*m)),ids,min:Math.round(90*m)}]}
  const lis=groupSample(sec,f("listen"),"clip",mini?2:6),rd=groupSample(sec,f("read"),"p",mini?4:10);
  const ids=[...lis,...rd,...sample(sec,f("vocab"),r(8)),...sample(sec,f("gram"),r(12)),...sample(sec,f("open"),r(8))].map(x=>x.id);
- return [{name:S.lang==="ru"?"Английский язык":"English",ids,min:Math.round(60*m)}]}
+ return [{name:T3("Английский язык","English","Anglický jazyk"),ids,min:Math.round(60*m)}]}
 /* ---------- EXAM MODE: real Scio structure, generated from the bank ---------- */
 // block: [category or filter, count, instruction(exam language), kind]
 const EXI={
  vsp:{dop2:"Vyberte možnosť, ktorá najlepšie dopĺňa vynechané miesta vo vete.",an:"Vyberte dvojicu slov, ktorej vzťah je najpodobnejší vzťahu v zadanej dvojici.",synant:"Vyberte synonymum (A–D) a antonymum (E–H) podčiarknutého slova. Bod získate iba za obe správne odpovede.",odd:"Ktorá časť textu do neho obsahovo alebo logicky nepatrí?",vypl:"Vyberte tvrdenie, ktoré z textu nutne vyplýva.",txt:"Prečítajte si text a odpovedzte na otázky.",cmp2:"Prečítajte si dva texty a odpovedzte na otázky.",graf:"Odpovedzte na otázky podľa grafu.",tab:"Odpovedzte na otázky podľa tabuľky.",cmp:"Porovnajte veličiny A a B.",suf:"Rozhodnite, či na zodpovedanie otázky postačujú údaje (1) a (2).",num:"Vyriešte slovné úlohy.",vyraz:"Vypočítajte hodnotu výrazu alebo operácie.",lgs:"Na základe podmienok odpovedzte na otázky. Spoločné podmienky platia pre všetky otázky skupiny, podmienka „Ak navyše platí“ iba pre danú otázku."},
  mat:{all:"Choose the one correct answer (A)–(D). A wrong answer costs 1/3 point; an unanswered task scores 0."},
+ mats:{all:"Vyberte jednu správnu odpoveď (A)–(D). Za nesprávnu odpoveď sa odpočítava 1/3 bodu, za vynechanú úlohu 0 bodov."},
  aj:{long:"You will hear a recording twice. Answer the questions.",short:"You will hear six short recordings, each twice. Answer one question about each.",match:"Read texts A–D. For each statement choose the text it refers to. A text may be chosen more than once.",read:"Read the text and choose the correct answer.",conv:"Choose the most appropriate response.",cloze:"Read the texts and choose the word that best fits each gap.",gram:"Choose the option that correctly completes the sentence.",open:"Write the correct form of the word in brackets. Use CAPITAL letters."}};
 function pickN(sec,arr,n){return sample(sec,arr,n)}
 // choose one group (passage/clip) that has at least n items; take n of them in bank order
@@ -362,8 +398,10 @@ function buildExam(sec){const items=BANK[sec].items.filter(it=>!it.lvl);const f=
    B("suf",pickN(sec,f("suf"),4),X.suf),B("num",pickN(sec,f("num"),6),X.num),B("vyraz",pickN(sec,f("vyraz"),4),X.vyraz),
    B("lgs",[...pickGroup(sec,f("lgs"),"p",4,used),...pickGroup(sec,f("lgs"),"p",3,used)],X.lgs)];
   return mkParts([{name:L(META.vsp.parts)[0],min:35,blocks:p1},{name:L(META.vsp.parts)[1],min:50,blocks:p2}])}
+ if(sec==="mats"){const D={num:6,alg:5,fun:5,seq:3,com:3,prob:3,trig:2,geo:3,sol:2,ana:3};const ids=Object.keys(D).flatMap(c=>pickN(sec,f(c),D[c]));
+  return mkParts([{name:L(META.mats.parts)[0],min:90,blocks:[B("all",ids,EXI.mats.all)]}])}
  if(sec==="mat"){const ids=Object.keys(BANK.mat.cats).flatMap(c=>pickN(sec,f(c),3));
-  return mkParts([{name:S.lang==="ru"?"30 заданий, 90 мин":"30 tasks, 90 min",min:90,blocks:[B("all",ids,EXI.mat.all)]}])}
+  return mkParts([{name:L(META.mat.parts)[0],min:90,blocks:[B("all",ids,EXI.mat.all)]}])}
  const X=EXI.aj;const lis=f("listen");const longIds=new Set(BANK.aj.clips.filter(c=>c.long).map(c=>c.id));
  const longQ=pickGroup(sec,lis.filter(it=>longIds.has(it.clip)),"clip",6,used);
  const byClip={};lis.filter(it=>it.clip&&!longIds.has(it.clip)).forEach(it=>(byClip[it.clip]=byClip[it.clip]||[]).push(it));
@@ -373,7 +411,7 @@ function buildExam(sec){const items=BANK[sec].items.filter(it=>!it.lvl);const f=
   {name:"Reading",min:20,blocks:[B("match",pickGroup(sec,f("match"),"p",8,used),X.match),B("read",pickGroup(sec,f("read"),"p",6,used),X.read)]},
   {name:"Use of English",min:20,blocks:[B("conv",pickN(sec,f("conv"),6),X.conv),B("cloze",[...pickGroup(sec,f("cloze"),"p",6,used),...pickGroup(sec,f("cloze"),"p",6,used)],X.cloze),
    B("gram",pickN(sec,f("gram"),8),X.gram),B("open",pickN(sec,wf.length>=8?wf:f("open"),8),X.open)]}];
- parts.forEach(p=>{if(S.lang==="ru")p.name={Listening:"Аудирование","Reading":"Чтение","Use of English":"Языковые средства"}[p.name]+" · "+p.name});
+ parts.forEach(p=>{if(S.lang==="sk")p.name={Listening:"Počúvanie","Reading":"Čítanie","Use of English":"Jazykové prostriedky"}[p.name]+" · "+p.name;else if(S.lang==="ru")p.name={Listening:"Аудирование","Reading":"Чтение","Use of English":"Языковые средства"}[p.name]+" · "+p.name});
  return mkParts(parts)}
 function mkParts(parts){let off=0;return parts.map(p=>{const ids=[],blocks=[];p.blocks.forEach(b=>{if(!b.ids.length)return;blocks.push({c:b.c,from:off+ids.length+1,to:off+ids.length+b.ids.length,ins:b.ins});ids.push(...b.ids)});
  const r={name:p.name,min:p.min,ids,blocks,off};off+=ids.length;return r})}
@@ -393,7 +431,7 @@ function testView(sec,el){clearInterval(TICK);
   <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="full"><h3>${t("fullTest")}</h3><span class="small">${L(META[sec].parts).join(" · ")}</span><span class="small">${t("fullDesc")}</span><span class="small">${t("examRules")}</span></button>
   <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="mini"><h3>${t("miniTest")}</h3><span class="small">${t("miniDesc")}</span></button></div>
   ${sec==="aj"?`<p class="small">${t("ttsHint")}</p>`:""}</section>
- <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(S.lang==="ru"?"ru-RU":"en-GB")}</td><td>${h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
+ <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(LOC())}</td><td>${h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
  el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(other&&!b.dataset.sure){b.dataset.sure=1;b.querySelector(".small:last-child").textContent=t("sure");return}startTest(sec,b.dataset.mode==="mini")});
 }
 function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[R.i],it=byId[sec][id],s=R.st[id];
@@ -401,7 +439,7 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  el.innerHTML=`<section class="panel" style="--c:${META[sec].c}">
   <div class="qhead"><span class="label">${R.parts.length>1?`${t("part")} ${R.pi+1} ${t("of")} ${R.parts.length} · `:""}${part.name}</span><span class="row" style="gap:10px"><span class="count">${nAns}/${part.ids.length} ${t("answered")}</span><span class="timer" id="tm">${fmtT(R.end-Date.now())}</span></span></div>
   <div class="bar"><i style="width:${100*(R.i+1)/part.ids.length}%"></i></div>
-  <div class="qhead"><span class="tag"><span class="dot"></span>${R.exam?`${sec==="vsp"?"Úloha":"Task"} ${(part.off||0)+R.i+1}`:`${R.i+1}. ${catOf(sec,it.c)}`}</span><span class="row" style="gap:6px">${R.exam?"":hintBtn()}<button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
+  <div class="qhead"><span class="tag"><span class="dot"></span>${R.exam?`${sec==="vsp"||sec==="mats"?"Úloha":"Task"} ${(part.off||0)+R.i+1}`:`${R.i+1}. ${catOf(sec,it.c)}`}</span><span class="row" style="gap:6px">${R.exam?"":hintBtn()}<button class="btn ghost sm" id="tfl">${s.flag?"★ "+t("unflag"):"☆ "+t("flag")}</button>${answeredQ(it,s.ans)&&it.o?`<button class="btn ghost sm" id="tcl">${t("clear")}</button>`:""}</span></div>
   ${R.exam?"":hintBox(sec,it)}
   ${R.exam?examIns(sec,part,R.i,it):instr(sec,it)}
   ${it.p?passageBox(sec,it):""}
@@ -424,8 +462,8 @@ function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[
  bindPlay(el,R);bindHint(el);
  clearInterval(TICK);TICK=setInterval(()=>{const left=R.end-Date.now();const tm=$("#tm");if(tm){tm.textContent=fmtT(left);tm.classList.toggle("low",left<5*60e3)}if(left<=0){clearInterval(TICK);endPart(el,true)}},500);
 }
-function examIns(sec,part,i,it){const b=blockOf(part,i);if(!b)return instr(sec,it);const w=sec==="vsp"?"Úlohy":"Tasks";
- return `<p class="instr exins"><b>${w} ${b.from}–${b.to}.</b> ${b.ins}${sec!=="vsp"||!S.lang?"":""}</p>${S.lang==="ru"&&INSTR[it.c]?`<p class="small">${L(INSTR[it.c])}</p>`:""}`}
+function examIns(sec,part,i,it){const b=blockOf(part,i);if(!b)return instr(sec,it);const w=sec==="vsp"||sec==="mats"?"Úlohy":"Tasks";
+ return `<p class="instr exins"><b>${w} ${b.from}–${b.to}.</b> ${b.ins}${sec!=="vsp"||!S.lang?"":""}</p>${S.lang!=="en"&&INSTR[it.c]&&sec!=="mats"&&sec!=="mat"?`<p class="small">${L(INSTR[it.c])}</p>`:""}`}
 function endPart(el,timeout){const R=RUN;clearInterval(TICK);try{synth&&synth.cancel()}catch(e){}
  R.flash=timeout?t("timeUp"):"";
  if(R.pi<R.parts.length-1){R.brk=true;return partBreak(el)}

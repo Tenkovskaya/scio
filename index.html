@@ -21,7 +21,7 @@
   --bg:#f6f7fb; --surface:#ffffff; --fg:#1b1d2a; --muted:#5d6278; --line:#dfe2ec;
   --accent:#3b4fd8; --accent-ink:#ffffff;
   --ok:#1f8a53; --ok-bg:#e3f5ea; --bad:#c2372f; --bad-bg:#fbe7e5; --warn:#a26300; --warn-bg:#fdf1db;
-  --vsp:#8d63d6; --mat:#2fa3a0; --aj:#dd8a3a;
+  --vsp:#8d63d6; --mats:#3d6fd1; --mat:#2fa3a0; --aj:#dd8a3a;
   --display:"Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -30,7 +30,7 @@
   --bg:#12131b; --surface:#1b1d29; --fg:#ecedf5; --muted:#a3a7bd; --line:#2d3042;
   --accent:#8796ff; --accent-ink:#10122a;
   --ok:#5fd394; --ok-bg:#163223; --bad:#ff8a80; --bad-bg:#3a1c1b; --warn:#f2b552; --warn-bg:#382a12;
-  --vsp:#b391f0; --mat:#56c9c5; --aj:#f0a868;
+  --vsp:#b391f0; --mats:#7ea4f0; --mat:#56c9c5; --aj:#f0a868;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -188,7 +188,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
 <body>
 <div class="wrap">
   <header>
-    <div class="langbar"><span class="crumb">SCIO · NPS 2027</span><div class="seg" id="langSeg" aria-label="Language"><button data-v="ru">RU</button><button data-v="en">EN</button></div></div>
+    <div class="langbar"><span class="crumb">SCIO · NPS 2027</span><div class="seg" id="langSeg" aria-label="Language"><button data-v="ru">RU</button><button data-v="en">EN</button><button data-v="sk">SK</button></div></div>
     <h1>Scio 2027 <span class="flag" aria-hidden="true"><i style="background:#fff;border:1px solid var(--line)"></i><i style="background:#1f4fb5"></i><i style="background:#d52b1e"></i></span></h1>
     <p class="lead" id="lead"></p>
   </header>
@@ -197,6 +197,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
   <footer id="foot"></footer>
 </div>
 <script src="vsp.js"></script>
+<script src="mats.js"></script>
 <script src="mat.js"></script>
 <script src="aj.js"></script>
 <script src="ref.js"></script>
