@@ -99,6 +99,13 @@ a{color:var(--accent)}
 .ftag{font-weight:700;color:var(--fg)}
 .ecard{border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--surface)}
 .ecard table{width:100%;table-layout:fixed}.ecard th{width:34%;vertical-align:top;white-space:normal}.ecard td{overflow-wrap:anywhere}
+.pst{display:inline-block;padding:3px 8px;border-radius:8px;font-size:.82rem;font-weight:600;background:var(--line);color:var(--fg)}
+.pst.ok{background:var(--ok-bg);color:var(--ok)}.pst.edge{background:var(--warn-bg);color:var(--warn)}.pst.no{background:var(--bad-bg);color:var(--bad)}.pst.none{color:var(--muted)}
+.stars{color:var(--accent);letter-spacing:1px;font-size:.8rem;white-space:nowrap}.stars span{color:var(--line)}
+.att{display:grid;grid-template-columns:1.5fr 1.1fr 1fr 1fr auto;gap:6px;align-items:end;padding:6px 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.att{grid-template-columns:1fr 1fr}.att button{grid-column:2;justify-self:end}}
+.att input,.att select{font:inherit;padding:7px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;min-width:0;box-sizing:border-box}
+.ecard-t th{width:22%;vertical-align:top}
 .flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .fld{display:flex;flex-direction:column;gap:3px}
 .fld input{font:inherit;padding:7px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
@@ -214,12 +221,13 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:8px}
   <main id="app" style="display:flex;flex-direction:column;gap:20px"></main>
   <footer id="foot"></footer>
 </div>
-<script src="vsp.js?v=10"></script>
-<script src="mats.js?v=10"></script>
-<script src="aj.js?v=10"></script>
-<script src="ref.js?v=10"></script>
-<script src="lessons.js?v=10"></script>
-<script src="unis.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="vsp.js?v=11"></script>
+<script src="mats.js?v=11"></script>
+<script src="aj.js?v=11"></script>
+<script src="ref.js?v=11"></script>
+<script src="lessons.js?v=11"></script>
+<script src="unis.js?v=11"></script>
+<script src="programs.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

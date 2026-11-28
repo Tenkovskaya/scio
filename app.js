@@ -176,7 +176,7 @@ function render0(){document.documentElement.lang=S.lang;document.title=S.lang===
  document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.lang));
  tabs();const r=route();const app=$("#app");
  if(r.sec==="home"){app.innerHTML=homeView();bindHome();return}
- if(r.sec==="uni"){app.innerHTML=uniView(r.view);bindSteps(app);return}
+ if(r.sec==="uni"){app.innerHTML=uniView(r.view);bindSteps(app);bindScores(app);return}
  const sub=`<nav class="subnav" style="--c:${META[r.sec].c}">${["learn","train","test","ref"].map(v=>`<a href="#${r.sec}-${v}" ${r.view===v?'aria-current="page"':""}>${t(v)}${v==="test"&&RUN&&RUN.sec===r.sec&&!RUN.done?" •":""}</a>`).join("")}</nav>`;
  const head=`<section class="panel" style="gap:8px;border-top:5px solid ${META[r.sec].c}"><div class="row between"><h2>${META[r.sec].name} <span class="small">· ${L(META[r.sec].lang)}</span></h2><span class="small">${BANK[r.sec].items.length} ${t("questions")}</span></div><p class="note">${L(META[r.sec].full)}. ${L(META[r.sec].parts).join(" · ")}</p>${r.sec==="mat"?`<p class="callout">${t("matLang")}</p>`:""}${S.lang==="sk"?`<p class="small">${t("fallback")}</p>`:""}</section>`;
  app.innerHTML=head+sub+`<div id="view" style="display:flex;flex-direction:column;gap:20px"></div>`;
@@ -195,7 +195,7 @@ function bindSteps(el){el.querySelectorAll("[data-si]").forEach(i=>i.onchange=()
 const sortSteps=a=>a.slice().sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);
 function checklistHome(){const all=window.STEPS;const n=all.filter(s=>S.steps[s.id]).length;const open=sortSteps(all.filter(s=>!S.steps[s.id])).slice(0,6);
  return `<section class="panel"><div class="row between"><h2>${t("checklist")}</h2><span class="small">${t("doneOf",n,all.length)}</span></div><div class="mini"><i style="width:${100*n/all.length}%"></i></div>
-  <ul class="steps">${open.map(stepRow).join("")}</ul><div class="row"><a class="btn ghost sm" href="#uni-scio">${t("scioReg")} →</a><a class="btn ghost sm" href="#uni">${t("openAll")} →</a></div></section>`}
+  <ul class="steps">${open.map(stepRow).join("")}</ul><div class="row"><a class="btn ghost sm" href="#uni-scio">${t("scioReg")} →</a><a class="btn ghost sm" href="#uni">${t("openAll")} →</a><a class="btn ghost sm" href="#uni-scores">${T3("Мои баллы","My scores","Moje výsledky")} →</a><a class="btn ghost sm" href="#uni-progs">${T3("Обзор программ","Programme reviews","Prehľad programov")} →</a></div></section>`}
 const stepsFor=id=>window.STEPS.filter(s=>s.f===id||s.f==="all"||(s.f==="scio"&&(id==="fmfi"?/^(reg|pay|chk|inv|cons|res)2$|^mat$|^acc$|^bring$/:/^(reg|pay|chk|inv|cons|res)[13]$|^vsp$|^aj$|^acc$|^bring$/).test(s.id))||(id!=="fmfi"&&["euba-scio","euba-exam"].includes(s.id)));
 const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 function examCard(x){const I=(S.scioInfo=S.scioInfo||{})[x.sec]||{};const f=(k,lab,ph)=>`<label class="fld"><span class="small">${lab}</span><input data-si="${x.sec}" data-k="${k}" value="${(I[k]||"").replace(/"/g,"&quot;")}" placeholder="${ph}"></label>`;
@@ -211,8 +211,10 @@ function examCard(x){const I=(S.scioInfo=S.scioInfo||{})[x.sec]||{};const f=(k,l
   ${row(t("eRes"),`${fmtDate(addD(x.d,14))} – ${fmtDate(addD(x.d,20))}<br>${t("eResV",fmtDate(addD(x.d,4)))}`)}
  </tbody></table></div><p class="small" style="margin:8px 0 4px">${t("eMine")}</p><div class="flds">${f("price",t("fPrice"),"€")}${f("place",t("fPlace"),"Bratislava, …")}${f("time",t("fTime"),"8:30")}${f("order",t("fOrder"),"#")}</div></div>`}
 function uniView(v){const U=window.UNIS;const u=U.find(x=>x.id===v);
- const nav=`<nav class="subnav" style="--c:var(--accent)"><a href="#uni" ${!u&&v!=="scio"?'aria-current="page"':""}>${t("allSteps")}</a><a href="#uni-scio" ${v==="scio"?'aria-current="page"':""}>${t("scioReg")}</a>${U.map(x=>`<a href="#uni-${x.id}" ${u===x?'aria-current="page"':""}>${x.short}</a>`).join("")}</nav>`;
+ const nav=`<nav class="subnav" style="--c:var(--accent)"><a href="#uni" ${v==="all"?'aria-current="page"':""}>${t("allSteps")}</a><a href="#uni-progs" ${v==="progs"?'aria-current="page"':""}>${T3("Обзор программ","Programme reviews","Prehľad programov")}</a><a href="#uni-scores" ${v==="scores"?'aria-current="page"':""}>${T3("Мои баллы","My scores","Moje výsledky")}</a><a href="#uni-scio" ${v==="scio"?'aria-current="page"':""}>${t("scioReg")}</a>${U.map(x=>`<a href="#uni-${x.id}" ${u===x?'aria-current="page"':""}>${x.short}</a>`).join("")}</nav>`;
  const head=`<section class="panel" style="gap:8px"><h2>${t("uni")}</h2><p class="note">${t("uniLead")}</p><p class="small">${t("checked")}</p></section>`;
+ if(v==="progs")return head+nav+progsView();
+ if(v==="scores")return head+nav+scoresView();
  if(v==="scio"){const st=window.STEPS.filter(s=>s.f==="scio");const n=st.filter(s=>S.steps[s.id]).length;
   return head+nav+`<section class="panel"><h2>${t("scioReg")}</h2><p class="note">${t("scioLead")}</p><div class="tw"><table><tbody>${window.SCIO_PLAN.map(x=>`<tr><th>${x.name}</th><td>${fmtDate(x.d)}</td><td>${x.sec==="mats"?"FMFI UK":"FHI, FPM EUBA"}</td></tr>`).join("")}</tbody></table></div>
    <ul class="rules">${t("scioRules").map(x=>`<li>${x}</li>`).join("")}</ul><p class="small"><a href="https://www.scio.sk/terminy-prijimaciek-na-vs" target="_blank" rel="noopener">scio.sk: ${t("scioTerms")} ↗</a> · <a href="https://www.scio.sk/obchodne-podmienky" target="_blank" rel="noopener">${t("scioCond")} ↗</a></p></section>
