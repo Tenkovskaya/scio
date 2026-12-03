@@ -7,7 +7,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmtT=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const LET="ABCDE",LET2="EFGH";
 const pts=x=>{const r=Math.round(x*100)/100;return S.lang!=="en"?String(r).replace(".",","):String(r)};
- 
+
 /* ---------- storage ---------- */
 const KEY="scio2027";
 const S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -17,12 +17,12 @@ SECS.forEach(s=>{S.stats[s]=S.stats[s]||{};S.exams[s]=S.exams[s]||[]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function record(sec,id,ok){const st=S.stats[sec][id]||{n:0,k:0};st.n++;if(ok)st.k++;st.l=ok?1:0;st.t=Date.now();S.stats[sec][id]=st;S.days[today()]=(S.days[today()]||0)+1;save()}
- 
+
 /* ---------- i18n ---------- */
 const I={
 ru:{eFor:"Для чего",eLangSk:"язык теста СЛОВАЦКИЙ",ePct60:"нужно 60+ перцентиль",eForm:"Форма",eFormV:"<b>prezenčne (очно)</b> — не онлайн",eReg:"Регистрация до",eLate:"поздняя, с доплатой, до",ePay:"Оплатить до",ePrice:"Стоимость",ePriceV:"Точная цена видна в e-shop Scio после входа и зависит от прайса на день записи. Ориентир с scio.sk (ноябрь 2026): очно 72 €, онлайн 53 €. При поздней записи — доплата. Впиши реальную цену ниже.",ePlace:"Где",ePlaceV:"Город выбираешь при записи (Bratislava). Очные тесты обычно проходят в зданиях средних школ; точный адрес и аудитория — только в приглашении. Город можно сменить в профиле до 12 дней до теста.",eInv:"Приглашение (pozvánka)",eInvV:"Появится в профиле Scio (Moje skúšky), придёт письмо, только электронно. Проверь: имя, тест и язык, форму prezenčne, адрес здания, время начала (после начала здание закрывают), что взять. Сохрани в телефон или распечатай.",eRes:"Результаты",eResV:d=>`Окончательные — через 14–20 дней. Указание отправить их в вузы — в профиле, до ${d}`,eMine:"Мои данные из e-shop и приглашения (сохраняются в браузере):",fPrice:"Цена, €",fPlace:"Адрес из приглашения",fTime:"Начало",fOrder:"№ заказа",scioReg:"Запись на Scio (очно)",scioLead:"Пошагово для каждого твоего срока. Везде выбирай форму ПРЕЗЕНЧНО (очно), не онлайн: FMFI засчитывает только очный MAT на словацком, онлайн-тесты 2027 не принимает.",scioTerms:"сроки и регистрация",scioCond:"условия Scio (сроки, оплата, возврат)",scioOnce:"Один раз",scioRules:["Регистрация закрывается не позже чем за 15 дней до теста; поздняя — до 5-го дня, с доплатой.","Оплатить нужно не позже чем за 12 дней до теста.","Город, срок и форму можно менять в профиле до 12 дней до теста.","Приглашение появляется в профиле за 10–2 дня до теста.","Окончательные результаты — через 14–20 дней. В вузы они уходят только по твоему указанию в профиле (можно дать до 4 дней после теста).","Отказ за 12+ дней — возврат 65 %, позже — без возврата."],uni:"Поступление",uniLead:"Сроки, документы и статусы по факультетам. Отметки сохраняются в этом браузере.",allSteps:"Все шаги",programs:"Программы",facts:"Условия приёма",links:"Ссылки",stepsH:"Что сделать",doneMark:"сделано / отправлено",notDone:"не сделано",overdue:"срок прошёл",approx:"примерно",myScio:"Мои экзамены Scio",nextExam:"до ближайшего экзамена",checklist:"Чеклист поступления",openAll:"Все шаги и вузы",doneOf:(a,b)=>`сделано ${a} из ${b}`,examIn:n=>n>0?`через ${n} дн.`:n===0?"сегодня":"прошёл",planWhy:"Почему такие даты: MAT стоит первым (30.1), чтобы при неудаче успеть пересдать его 20.3 или 24.4 — FMFI засчитывает лучший результат, заявление туда до 31.3. VŠP (20.2) и AJ (20.3) дают результаты до середины апреля, это раньше дедлайна EUBA 1.5.2027. Срок 24.4 для VŠP и AJ не подходит: результат пришёл бы после 1.5.",noLetters:"Мотивационное письмо и рекомендации эти факультеты для бакалавриата не требуют (по их сайтам на 28.11.2026). Главное — Scio, e-prihláška, оплата и документы об образовании.",checked:"Данные с сайтов факультетов, проверено 28.11.2026. Перед подачей перепроверь по ссылкам.",fac:"Факультет",need:"Нужен Scio",appBy:"Заявление до",pctShort:"ориентир перцентиля",plan:"мест",lead:"Подготовка к Национальным сравнительным экзаменам Scio: VŠP, математика на словацком и английский язык. Тест в формате экзамена, тренажёр с объяснениями, справочник и прогресс.",
  home:"Главная",learn:"С нуля",test:"Тест",train:"Тренажёр",ref:"Справочник",hint:"Подсказка",lessonOpen:"Урок",checkSelf:n=>`Проверь себя: ${n} базовых вопросов`,level:"Уровень",lvlAll:"все",lvlBase:"базовые",startZero:"Начни с нуля",startZeroNote:"Уроки разжёвывают основы с самого начала: проценты, дроби, степени, корни, порядок действий, логику, базовую грамматику. После каждого урока — короткая проверка из простых вопросов.",lesDone:(a,b)=>`пройдено уроков: ${a} из ${b}`,baseScore:(a,b)=>`базовые: ${a}/${b}`,read:"прочитан",markRead:"Отметить как прочитанный",learnIntro:"Иди по урокам сверху вниз. Прочитай урок, потом нажми «Проверь себя». Кнопка «!» у любого вопроса даёт подсказку и сам урок.",
- foot:"Задания оригинальные, составлены для тренировки, не взяты из тестов Scio. Прогресс хранится только в этом браузере.",
+ foot:"Тренировочные задания составлены самостоятельно; в MAT SK добавлены задачи из опубликованных тестов NPS 2025/2026 (© Scio), они помечены в разборе. Прогресс хранится только в этом браузере.",
  daysTo:"дней до экзамена",daysTo1:"день до экзамена",daysTo2:"дня до экзамена",examDay:"Сегодня экзамен. Удачи!",examPast:"Этот срок уже прошёл, выбери следующий.",
  targetTerm:"Мой срок",terms:"Сроки NPS 2027",termNote:"Все сроки — субботы. Какие тесты проходят в каждый срок и точную дату окончания регистрации проверь на scio.sk: для мартовского срока регистрация обычно закрывается примерно в начале марта, позже растёт плата.",
  ready:"Готовность",readyHow:"Готовность = 40 % точность последних ответов + 30 % охват банка + 30 % лучший пробный тест.",
@@ -49,7 +49,7 @@ ru:{eFor:"Для чего",eLangSk:"язык теста СЛОВАЦКИЙ",ePct
  ttsHint:"Аудио озвучивается голосом браузера (английский). На экзамене запись звучит из колонок."},
 en:{eFor:"For",eLangSk:"test language SLOVAK",ePct60:"60+ percentile needed",eForm:"Form",eFormV:"<b>prezenčne (in person)</b> — not online",eReg:"Register by",eLate:"late, with surcharge, until",ePay:"Pay by",ePrice:"Price",ePriceV:"The exact price shows in the Scio e-shop after you log in and follows the price list on the day you register. Guide from scio.sk (Nov 2026): in person €72, online €53. Late registration costs extra. Enter the real price below.",ePlace:"Where",ePlaceV:"You pick the city when registering (Bratislava). In-person tests are usually held in secondary-school buildings; the exact address and room are only in the invitation. You can change the city in your profile up to 12 days before.",eInv:"Invitation (pozvánka)",eInvV:"Appears in your Scio profile (Moje skúšky), with an email, electronic only. Check: name, test and language, form prezenčne, building address, start time (the building is locked once it starts), what to bring. Save it to your phone or print it.",eRes:"Results",eResV:d=>`Final results 14–20 days later. Instruct Scio to send them to universities in your profile by ${d}`,eMine:"My details from the e-shop and invitation (saved in this browser):",fPrice:"Price, €",fPlace:"Address from invitation",fTime:"Start",fOrder:"Order no.",scioReg:"Scio registration (in person)",scioLead:"Step by step for each of your dates. Always choose the IN-PERSON form (prezenčne), not online: FMFI only counts in-person MAT in Slovak and does not accept online tests in 2027.",scioTerms:"dates and registration",scioCond:"Scio terms (deadlines, payment, refunds)",scioOnce:"Once",scioRules:["Registration closes at least 15 days before the test; late registration until the 5th day, with a surcharge.","Pay no later than 12 days before the test.","City, date and form can be changed in your profile up to 12 days before.","The invitation appears in your profile 10–2 days before the test.","Final results come 14–20 days later. They go to universities only on your instruction in the profile (possible up to 4 days after the test).","Cancelling 12+ days before refunds 65%; later, no refund."],uni:"Admissions",uniLead:"Deadlines, documents and status for each faculty. Your ticks are saved in this browser.",allSteps:"All steps",programs:"Programmes",facts:"Admission rules",links:"Links",stepsH:"To do",doneMark:"done / sent",notDone:"not done",overdue:"overdue",approx:"approx.",myScio:"My Scio exams",nextExam:"to the next exam",checklist:"Admission checklist",openAll:"All steps and faculties",doneOf:(a,b)=>`${a} of ${b} done`,examIn:n=>n>0?`in ${n} days`:n===0?"today":"done",planWhy:"Why these dates: MAT goes first (30.1) so that if it goes badly you can retake it on 20.3 or 24.4 — FMFI counts the best result, and its application deadline is 31.3. VŠP (20.2) and AJ (20.3) results arrive by mid-April, before EUBA's 1.5.2027 deadline. The 24.4 term does not work for VŠP and AJ: the result would come after 1.5.",noLetters:"These faculties do not ask for a motivation letter or references for bachelor study (per their websites on 28.11.2026). What matters is Scio, the e-application, the fee and your school documents.",checked:"From the faculty websites, checked 28.11.2026. Double-check via the links before applying.",fac:"Faculty",need:"Scio needed",appBy:"Apply by",pctShort:"percentile guide",plan:"places",lead:"Preparation for Scio's National Comparative Exams: VŠP, mathematics in Slovak and English language. Exam-style tests, a trainer with explanations, reference notes and progress tracking.",
  home:"Home",learn:"From zero",test:"Test",train:"Trainer",ref:"Reference",hint:"Hint",lessonOpen:"Lesson",checkSelf:n=>`Check yourself: ${n} starter questions`,level:"Level",lvlAll:"all",lvlBase:"starter",startZero:"Start from zero",startZeroNote:"Lessons explain the basics from the very beginning: percentages, fractions, powers, roots, order of operations, logic, basic grammar. Each lesson ends with a short check of easy questions.",lesDone:(a,b)=>`lessons done: ${a} of ${b}`,baseScore:(a,b)=>`starter: ${a}/${b}`,read:"read",markRead:"Mark as read",learnIntro:"Work through the lessons top to bottom. Read a lesson, then press \"Check yourself\". The \"!\" button on any question gives a hint and the lesson itself.",
- foot:"All tasks are original practice items, not taken from Scio tests. Progress is stored only in this browser.",
+ foot:"Practice tasks are original; MAT SK also includes tasks from published NPS 2025/2026 papers (© Scio), marked in the explanations. Progress is stored only in this browser.",
  daysTo:"days to the exam",daysTo1:"day to the exam",daysTo2:"days to the exam",examDay:"Exam day today. Good luck!",examPast:"This term has passed; pick the next one.",
  targetTerm:"My term",terms:"NPS 2027 dates",termNote:"All dates are Saturdays. Check scio.sk for which tests run on each date and the exact registration deadline: for the March term registration usually closes around early March, and late registration costs more.",
  ready:"Readiness",readyHow:"Readiness = 40% accuracy of latest answers + 30% bank coverage + 30% best practice test.",
@@ -76,7 +76,7 @@ en:{eFor:"For",eLangSk:"test language SLOVAK",ePct60:"60+ percentile needed",eFo
  ttsHint:"Audio is read by your browser's English voice. In the exam the recording is played through speakers."},
 sk:{eFor:"Na čo",eLangSk:"jazyk testu SLOVENČINA",ePct60:"treba percentil 60+",eForm:"Forma",eFormV:"<b>prezenčne</b> — nie online",eReg:"Prihlásiť do",eLate:"neskorá, s príplatkom, do",ePay:"Zaplatiť do",ePrice:"Cena",ePriceV:"Presnú cenu uvidíš v e-shope Scio po prihlásení, platí cenník v deň prihlášky. Orientačne podľa scio.sk (nov. 2026): prezenčne 72 €, online 53 €. Neskorá prihláška je drahšia. Skutočnú cenu zapíš nižšie.",ePlace:"Kde",ePlaceV:"Mesto vyberáš pri prihláške (Bratislava). Prezenčné skúšky bývajú v budovách stredných škôl; presnú adresu a miestnosť nájdeš až v pozvánke. Mesto zmeníš v profile najneskôr 12 dní pred skúškou.",eInv:"Pozvánka",eInvV:"Objaví sa v profile Scio (Moje skúšky), príde e-mail, len elektronicky. Skontroluj: meno, test a jazyk, formu prezenčne, adresu budovy, čas začiatku (po začiatku sa budova zamkne), čo si vziať. Ulož si ju do mobilu alebo vytlač.",eRes:"Výsledky",eResV:d=>`Konečné o 14–20 dní. Pokyn na odoslanie na vysoké školy daj v profile do ${d}`,eMine:"Moje údaje z e-shopu a pozvánky (ukladajú sa v prehliadači):",fPrice:"Cena, €",fPlace:"Adresa z pozvánky",fTime:"Začiatok",fOrder:"Č. objednávky",scioReg:"Prihláška na Scio (prezenčne)",scioLead:"Krok za krokom pre každý tvoj termín. Vždy vyber formu PREZENČNE, nie online: FMFI uznáva len prezenčnú MAT po slovensky a online testy v roku 2027 neprijíma.",scioTerms:"termíny a registrácia",scioCond:"obchodné podmienky Scio (termíny, platba, storno)",scioOnce:"Raz",scioRules:["Riadna uzávierka je najneskôr 15 dní pred skúškou; neskorá prihláška do 5. dňa, s príplatkom.","Zaplatiť najneskôr 12 dní pred skúškou.","Mesto, termín a formu zmeníš v profile najneskôr 12 dní pred skúškou.","Pozvánka sa objaví v profile 10 až 2 dni pred skúškou.","Konečné výsledky o 14–20 dní. Na univerzity idú len na tvoj pokyn v profile (do 4 dní po skúške).","Storno 12+ dní vopred — vrátenie 65 %, neskôr bez vrátenia."],uni:"Prijímačky",uniLead:"Termíny, doklady a stav pre každú fakultu. Označenia sa ukladajú v tomto prehliadači.",allSteps:"Všetky kroky",programs:"Programy",facts:"Podmienky prijatia",links:"Odkazy",stepsH:"Čo treba urobiť",doneMark:"hotové / odoslané",notDone:"nehotové",overdue:"po termíne",approx:"približne",myScio:"Moje skúšky Scio",nextExam:"do najbližšej skúšky",checklist:"Kontrolný zoznam prijímačiek",openAll:"Všetky kroky a fakulty",doneOf:(a,b)=>`hotové ${a} z ${b}`,examIn:n=>n>0?`o ${n} dní`:n===0?"dnes":"prebehla",planWhy:"Prečo tieto termíny: MAT je prvá (30.1), aby si ju v prípade neúspechu stihla zopakovať 20.3 alebo 24.4 — FMFI berie najlepší výsledok, prihláška tam do 31.3. Výsledky VŠP (20.2) a AJ (20.3) prídu do polovice apríla, pred termínom EUBA 1.5.2027. Termín 24.4 pre VŠP a AJ nevyhovuje: výsledok by prišiel po 1.5.",noLetters:"Motivačný list ani odporúčania tieto fakulty na bakalárske štúdium nežiadajú (podľa ich webov k 28.11.2026). Rozhoduje Scio, e-prihláška, poplatok a doklady o vzdelaní.",checked:"Údaje z webov fakúlt, overené 28.11.2026. Pred podaním si ich over cez odkazy.",fac:"Fakulta",need:"Potrebný Scio",appBy:"Prihláška do",pctShort:"orientačný percentil",plan:"miest",lead:"Príprava na Národné porovnávacie skúšky Scio: VŠP, matematika a anglický jazyk. Testy vo formáte skúšky, trenažér s vysvetleniami, prehľad učiva a sledovanie pokroku.",
  home:"Domov",learn:"Od nuly",test:"Test",train:"Trenažér",ref:"Prehľad",hint:"Nápoveda",lessonOpen:"Lekcia",checkSelf:n=>`Over sa: ${n} základných otázok`,level:"Úroveň",lvlAll:"všetky",lvlBase:"základné",startZero:"Začni od nuly",startZeroNote:"Lekcie vysvetľujú základy úplne od začiatku: percentá, zlomky, mocniny, odmocniny, poradie operácií, logiku, základnú gramatiku. Každá lekcia končí krátkou kontrolou z ľahkých otázok.",lesDone:(a,b)=>`prečítané lekcie: ${a} z ${b}`,baseScore:(a,b)=>`základné: ${a}/${b}`,read:"prečítané",markRead:"Označiť ako prečítané",learnIntro:"Prechádzaj lekcie zhora nadol. Prečítaj lekciu a potom stlač „Over sa“. Tlačidlo „!“ pri každej otázke ukáže nápovedu aj samotnú lekciu.",
- foot:"Všetky úlohy sú pôvodné cvičné úlohy, nie sú prevzaté z testov Scio. Pokrok sa ukladá len v tomto prehliadači.",
+ foot:"Cvičné úlohy sú pôvodné; v MAT SK sú aj úlohy zo zverejnených testov NPS 2025/2026 (© Scio), označené vo vysvetlení. Pokrok sa ukladá len v tomto prehliadači.",
  daysTo:"dní do skúšky",daysTo1:"deň do skúšky",daysTo2:"dni do skúšky",examDay:"Dnes je skúška. Veľa šťastia!",examPast:"Tento termín už prebehol, vyber si ďalší.",
  targetTerm:"Môj termín",terms:"Termíny NPS 2027",termNote:"Všetky termíny sú soboty. Ktoré testy sa konajú v ktorom termíne a presný koniec prihlasovania over na scio.sk: na marcový termín sa prihlasovanie zvyčajne končí začiatkom marca, neskoršie prihlásenie je drahšie.",
  ready:"Pripravenosť",readyHow:"Pripravenosť = 40 % úspešnosť posledných odpovedí + 30 % pokrytie banky + 30 % najlepší cvičný test.",
@@ -102,12 +102,12 @@ sk:{eFor:"Na čo",eLangSk:"jazyk testu SLOVENČINA",ePct60:"treba percentil 60+"
  matLang:"Na Slovensku sa MAT píše len po slovensky (sekcia MAT SK). Anglickú verziu ponúka Scio v Česku a uznávajú ju niektoré vysoké školy: over si, aký jazyk potrebuje tvoja škola.",
  ttsHint:"Nahrávku číta anglický hlas prehliadača. Na skúške znie nahrávka z reproduktorov.",
  fallback:"Vysvetlenia, lekcie a prehľad zatiaľ nie sú preložené do slovenčiny, preto sa zobrazujú po anglicky."}};
- 
+
 const t=(k,...a)=>{const v=(I[S.lang]||I.ru)[k];return typeof v==="function"?v(...a):(v??k)};
 const T3=(ru,en,sk)=>S.lang==="sk"?sk:S.lang==="ru"?ru:en;
 const LOC=()=>S.lang==="ru"?"ru-RU":S.lang==="sk"?"sk-SK":"en-GB";
 const L=o=>o==null?"":typeof o==="string"?o:(o[S.lang]||(S.lang==="sk"?o.en:"")||o.ru||"");
- 
+
 /* ---------- section meta ---------- */
 const META={
  vsp:{name:"VŠP",c:"var(--vsp)",full:{ru:"Všeobecné študijné predpoklady — общие учебные предпосылки",en:"Všeobecné študijné predpoklady — general study aptitude",sk:"Všeobecné študijné predpoklady"},lang:{ru:"на словацком",en:"in Slovak",sk:"po slovensky"},
@@ -146,7 +146,7 @@ const fmtDate=s=>{const d=new Date(s+"T08:00:00");return d.toLocaleDateString(LO
 ["LESSONS","HINTS","HINT_LES"].forEach(k=>{window[k]=window[k]||{};if(!window[k].mats)window[k].mats=window[k].mat});if(window.REF&&!window.REF.mats)window.REF.mats=window.REF.mat;
 const byId={};SECS.forEach(s=>{byId[s]={};BANK[s].items.forEach(it=>byId[s][it.id]=it)});
 const catOf=(sec,c)=>L(BANK[sec].cats[c]);
- 
+
 /* ---------- readiness ---------- */
 function readiness(sec){
  const items=BANK[sec].items,st=S.stats[sec];let seen=0,ok=0;
@@ -160,7 +160,7 @@ function readiness(sec){
 const lvl=r=>t("lv")[r<25?0:r<50?1:r<70?2:r<85?3:4];
 function daysLeft(){const d=new Date(TERMS[S.target][0]+"T08:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/864e5)}
 const plural=n=>S.lang==="en"?(n===1?t("daysTo1"):t("daysTo")):S.lang==="sk"?(n===1?t("daysTo1"):n>=2&&n<=4?t("daysTo2"):t("daysTo")):(n%10===1&&n%100!==11?t("daysTo1"):(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?t("daysTo2"):t("daysTo"));
- 
+
 /* ---------- routing ---------- */
 let RUN=null,TRAIN=null;const TCONF={};
 function route(){const h=location.hash.replace(/^#\/?/,"");const [sec,view]=h.split(/[-\/]/);
@@ -183,7 +183,7 @@ function render0(){document.documentElement.lang=S.lang;document.title=S.lang===
  ({learn:learnView,test:testView,train:trainView,ref:refView})[r.view](r.sec,$("#view"));
 }
 $("#langSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lang=b.dataset.v;save();render()});
- 
+
 /* ---------- ADMISSIONS ---------- */
 const dTo=d=>{const x=new Date(d+"T08:00:00");const n=new Date();n.setHours(0,0,0,0);return Math.round((x-n)/864e5)};
 const shortD=d=>new Date(d+"T08:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
@@ -234,7 +234,7 @@ function uniView(v){const U=window.UNIS;const u=U.find(x=>x.id===v);
   <h3>${t("facts")}</h3><div class="tw"><table><tbody>${u.facts.map(([k,v])=>`<tr><th>${L(k)}</th><td>${L(v)}</td></tr>`).join("")}</tbody></table></div></section>
  <section class="panel"><h2>${t("stepsH")}</h2><ul class="steps">${st.map(stepRow).join("")}</ul></section>
  <section class="panel"><h2>${t("links")}</h2><ul class="rules">${u.links.map(([h,x])=>`<li><a href="${h}" target="_blank" rel="noopener">${L(x)} ↗</a></li>`).join("")}</ul><p class="note">${t("noLetters")}</p></section>`}
- 
+
 /* ---------- HOME ---------- */
 function homeView(){
  const PL=window.SCIO_PLAN;const nx=PL.find(x=>dTo(x.d)>=0);const dl=nx?dTo(nx.d):-1;const last=dTo(PL[PL.length-1].d);
@@ -284,7 +284,7 @@ function rulesHTML(){const T=T3;
  <h3>${T("Взять с собой / нельзя","Bring / do not bring","Čo si vziať / čo nie")}</h3>${li(T(["Взять: удостоверение личности или паспорт (действительный!), запасной чёрный маркер или ручку, питьё без этикетки, резинку для волос — уши должны быть открыты весь экзамен.","Нельзя: телефон в руках (удаление сразу, даже за вибрацию — выключи до входа), любые часы, наушники, калькулятор (кроме химии), свои бумаги, книги, линейку и циркуль.","Приходи заранее: здание открывается не позже чем за 20 минут до начала, опоздавших не пускают.","Без действительного документа экзамен сдать дадут, но результат нельзя будет использовать при поступлении."],["Bring: a valid ID card or passport, a spare black marker or pen, a drink without a label, a hair tie — both ears must stay visible.","Do not bring or use: your phone (instant removal, even for a vibration — switch it off before entering), any watch, earphones, a calculator (except chemistry), your own paper, books, ruler or compasses.","Arrive early: the building opens at least 20 minutes before the start; latecomers are not admitted.","Without a valid ID you may sit the exam, but the result cannot be used for admission."],["Vziať si: platný občiansky preukaz alebo pas, náhradný čierny fix alebo pero, nápoj bez etikety, gumičku do vlasov: uši musia byť počas celej skúšky odkryté.","Nesmieš mať: mobil v ruke (okamžité vylúčenie, aj za vibráciu, vypni ho pred vstupom), akékoľvek hodinky, slúchadlá, kalkulačku (okrem chémie), vlastné papiere, knihy, pravítko a kružidlo.","Príď včas: budova sa otvára najneskôr 20 minút pred začiatkom, oneskorencov nepustia.","Bez platného dokladu skúšku písať môžeš, ale výsledok nebude možné použiť pri prijímaní."]))}
  <h3>${T("После экзамена","After the exam","Po skúške")}</h3>${li(T(["Вечером в день экзамена: задания и ключ ответов в личном профиле на scio.sk, можно подать замечания.","Через несколько дней: копии бланков и набранные баллы (2 дня на возражения).","До 14 дней: подробные результаты и перцентиль."],["Evening of the exam day: the tasks and answer key in your profile on scio.sk; comments can be submitted.","A few days later: copies of answer sheets and raw scores (2 days for objections).","Within 14 days: detailed results and percentile."],["Večer v deň skúšky: úlohy a kľúč správnych odpovedí v osobnom profile na scio.sk, môžeš podať pripomienky.","O niekoľko dní: kópie hárkov a získané body (2 dni na námietky).","Do 14 dní: podrobné výsledky a percentil."]))}
  <p class="small">${T("По памятке Scio для участников NPS 2026/2027. Полный текст — в личном профиле и на scio.sk.","Based on Scio's NPS 2026/2027 participant guide. Full text in your profile and on scio.sk.","Podľa pokynov Scio pre účastníkov NPS 2026/2027. Celý text nájdeš v profile a na scio.sk.")}</p></section>`}
- 
+
 /* ---------- question rendering ---------- */
 let VOICES=[];const synth=window.speechSynthesis;
 function loadVoices(){try{VOICES=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang))}catch(e){VOICES=[]}}
@@ -317,7 +317,7 @@ function grade(it,ans){if(!answeredQ(it,ans))return 0;if(isRight(it,ans))return 
 function ansText(it,ans,ord,ord2){if(!answeredQ(it,ans))return t("noAns");if(!it.o)return norm(ans);if(it.o2)return `${it.o[ans[0]]} / ${it.o2[ans[1]]}`;return `${LET[ord?ord.indexOf(ans):ans]}) ${it.o[ans]}`}
 function rightText(it,ord){if(!it.o)return it.ans.join(" / ");if(it.o2)return `${it.o[it.a[0]]} / ${it.o2[it.a[1]]}`;return `${LET[ord?ord.indexOf(it.a):it.a]}) ${it.o[it.a]}`}
 const instr=(sec,it)=>{const k=INSTR[it.c];return k?`<p class="instr">${L(k)}${it.o2?" "+t("an2Note"):""}</p>`:""};
- 
+
 /* ---------- HINTS & LESSONS ---------- */
 const lessonOf=(sec,it)=>{const id=it.les||(window.HINT_LES[sec]||{})[it.c];return (window.LESSONS[sec]||[]).find(l=>l.id===id)};
 const hintBtn=()=>`<button class="hintbtn" id="hintBtn" aria-label="${t("hint")}" title="${t("hint")}">!</button>`;
@@ -336,7 +336,7 @@ function learnView(sec,el){const LS=window.LESSONS[sec]||[];const r=route();
   $("#mr").onclick=()=>{S.les[open.id]=1;save();learnView(sec,el)};return}
  el.innerHTML=`<section class="panel"><p class="note">${t("learnIntro")}</p></section>`+`<section class="panel" style="gap:10px">${LS.map(l=>{const s=lesStats(sec,l);const done=S.les[l.id];return `<a class="lesrow" href="#${sec}-learn/${l.id}" style="--c:${META[sec].c}"><span class="lesmark ${done?"done":""}">${done?"✓":""}</span><span style="flex:1;min-width:0"><b>${L(l.t)}</b>${s.n?`<br><span class="small">${t("baseScore",s.ok,s.n)}</span>`:""}</span><span aria-hidden="true">→</span></a>`}).join("")}</section>`;
 }
- 
+
 /* ---------- TRAINER ---------- */
 function trainView(sec,el){
  if(TRAIN&&TRAIN.sec===sec)return trainRun(el);
@@ -413,7 +413,7 @@ document.addEventListener("keydown",e=>{
 function bindPlay(el,ctx){el.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{
  if(ctx){const k=b.dataset.play;if((ctx.plays[k]||0)>=2)return;ctx.plays[k]=(ctx.plays[k]||0)+1}
  playClip(b.dataset.play,b,()=>{b.disabled=ctx?(ctx.plays[b.dataset.play]>=2):false;b.textContent="▶ "+t("listen")})})}
- 
+
 /* ---------- TEST ---------- */
 function sample(sec,arr,n){const st=S.stats[sec];return arr.map(it=>[it,(st[it.id]?1:0)+Math.random()*.95]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(x=>x[0])}
 function groupSample(sec,arr,key,minQ){const g={};arr.forEach(it=>{if(it[key])(g[it[key]]=g[it[key]]||[]).push(it)});const ks=shuffle(Object.keys(g));const out=[];for(const k of ks){if(out.length>=minQ)break;out.push(...g[k])}return out}
@@ -453,7 +453,7 @@ function buildExam(sec){const items=BANK[sec].items.filter(it=>!it.lvl);const f=
    B("suf",pickN(sec,f("suf"),4),X.suf),B("num",pickN(sec,f("num"),6),X.num),B("vyraz",pickN(sec,f("vyraz"),4),X.vyraz),
    B("lgs",[...pickGroup(sec,f("lgs"),"p",4,used),...pickGroup(sec,f("lgs"),"p",3,used)],X.lgs)];
   return mkParts([{name:L(META.vsp.parts)[0],min:35,blocks:p1},{name:L(META.vsp.parts)[1],min:50,blocks:p2}])}
- if(sec==="mats"){const D={num:6,alg:5,fun:5,seq:3,com:3,prob:3,trig:2,geo:3,sol:2,ana:3};const ids=Object.keys(D).flatMap(c=>pickN(sec,f(c),D[c]));
+ if(sec==="mats"){const D={num:6,alg:5,fun:5,seq:3,com:3,prob:3,trig:2,geo:3,sol:2,ana:3};const ids=Object.keys(D).flatMap(c=>{const real=f(c).filter(it=>it.src),gen=f(c).filter(it=>!it.src);const k=Math.min(real.length,Math.round(D[c]*.45));return [...pickN(sec,real,k),...pickN(sec,gen,D[c]-k)]});
   return mkParts([{name:L(META.mats.parts)[0],min:90,blocks:[B("all",ids,EXI.mats.all)]}])}
  if(sec==="mat"){const ids=Object.keys(BANK.mat.cats).flatMap(c=>pickN(sec,f(c),3));
   return mkParts([{name:L(META.mat.parts)[0],min:90,blocks:[B("all",ids,EXI.mat.all)]}])}
@@ -473,8 +473,9 @@ function mkParts(parts){let off=0;return parts.map(p=>{const ids=[],blocks=[];p.
 const blockOf=(part,i)=>part.blocks?part.blocks.find(b=>part.off+i+1>=b.from&&part.off+i+1<=b.to):null;
 // in the exam, every non-fixed question shows 4 options A–D (correct + 3 distractors)
 function examOrder(it){const o=mkOrder(it);if(!o||it.fixed||o.length<=4||Array.isArray(it.a))return o;const keep=[it.a,...shuffle(o.filter(i=>i!==it.a)).slice(0,3)];return shuffle(keep)}
-function startTest(sec,mini){const exam=!mini;const parts=exam?buildExam(sec):buildTest(sec,true);const st={};parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id];st[id]={ord:exam?examOrder(it):mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),flag:false}}));
- RUN={sec,mini,exam,parts,pi:0,i:0,st,end:Date.now()+parts[0].min*60e3,done:false,plays:{},started:Date.now()};render()}
+function npsParts(v){const ids=BANK.mats.items.filter(it=>it.src===v).sort((a,b)=>a.n-b.n).map(x=>x.id);return mkParts([{name:window.NPS_SETS[v],min:90,blocks:[{c:"all",ids,ins:EXI.mats.all}]}])}
+function startTest(sec,mini,v){const exam=!mini;const parts=v?npsParts(v):exam?buildExam(sec):buildTest(sec,true);const st={};parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id];st[id]={ord:exam?examOrder(it):mkOrder(it),ord2:mkOrder2(it),ans:it.o2?[null,null]:(it.o?null:""),flag:false}}));
+ RUN={sec,mini,exam,v:v||null,parts,pi:0,i:0,st,end:Date.now()+parts[0].min*60e3,done:false,plays:{},started:Date.now()};render()}
 let TICK=null;
 function testView(sec,el){clearInterval(TICK);
  if(RUN&&RUN.sec===sec&&!RUN.done)return RUN.brk?partBreak(el):testRun(el);
@@ -485,9 +486,11 @@ function testView(sec,el){clearInterval(TICK);
  <section class="panel" style="--c:${META[sec].c}"><div class="tiles">
   <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="full"><h3>${t("fullTest")}</h3><span class="small">${L(META[sec].parts).join(" · ")}</span><span class="small">${t("fullDesc")}</span><span class="small">${t("examRules")}</span></button>
   <button class="tile" style="--c:${META[sec].c};text-align:left;font:inherit;cursor:pointer" data-mode="mini"><h3>${t("miniTest")}</h3><span class="small">${t("miniDesc")}</span></button></div>
+  ${sec==="mats"&&window.NPS_SETS?`<div class="ecard" style="--c:${META[sec].c}"><h3>${T3("Реальный вариант NPS","Real NPS paper","Skutočný test NPS")}</h3><p class="small">${T3("Задания настоящих тестов Scio 2025/2026 (© Scio) в исходном порядке, 90 минут, штраф −1/3. Средний результат участников на этих вариантах — 34–46 %.","Tasks from real Scio 2025/2026 papers (© Scio) in the original order, 90 minutes, −1/3 penalty. Test-takers averaged 34–46 % on these papers.","Úlohy zo skutočných testov Scio 2025/2026 (© Scio) v pôvodnom poradí, 90 minút, −1/3 bodu. Priemerná úspešnosť účastníkov na nich bola 34–46 %.")}</p><div class="row">${Object.keys(window.NPS_SETS).map(k=>`<button class="btn ghost sm" data-nps="${k}">${k==="T3"?T3("Январь 2026 (T3)","January 2026 (T3)","Január 2026 (T3)"):k}</button>`).join("")}</div></div>`:""}
   ${sec==="aj"?`<p class="small">${t("ttsHint")}</p>`:""}</section>
- <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(LOC())}</td><td>${h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
+ <section class="panel"><h2>${t("history")}</h2>${hist.length?`<div class="tw"><table><tbody>${hist.slice(0,12).map(h=>`<tr><td>${new Date(h.d).toLocaleDateString(LOC())}</td><td>${h.v?(window.NPS_SETS&&window.NPS_SETS[h.v]||h.v):h.full?t("fullTest"):t("miniTest")}</td><td><b>${pts(h.score)}</b> / ${h.max}</td><td class="pct">${Math.round(100*Math.max(0,h.score)/h.max)}%</td></tr>`).join("")}</tbody></table></div>`:`<p class="note">${t("noHist")}</p>`}</section>`;
  el.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(other&&!b.dataset.sure){b.dataset.sure=1;b.querySelector(".small:last-child").textContent=t("sure");return}startTest(sec,b.dataset.mode==="mini")});
+ el.querySelectorAll("[data-nps]").forEach(b=>b.onclick=()=>{if(other&&!b.dataset.sure){b.dataset.sure=1;b.textContent=t("sure");return}startTest(sec,false,b.dataset.nps)});
 }
 function testRun(el){const R=RUN,sec=R.sec,part=R.parts[R.pi];const id=part.ids[R.i],it=byId[sec][id],s=R.st[id];
  const nAns=part.ids.filter(x=>answeredQ(byId[sec][x],R.st[x].ans)).length;const last=R.pi===R.parts.length-1;
@@ -527,7 +530,7 @@ function partBreak(el){const R=RUN;el.innerHTML=`<section class="panel" style="-
  $("#np").onclick=()=>{R.brk=false;R.pi++;R.i=0;R.end=Date.now()+R.parts[R.pi].min*60e3;R.flash="";testRun(el)}}
 function finishTest(el){const R=RUN,sec=R.sec;let score=0,max=0;
  R.parts.forEach(p=>p.ids.forEach(id=>{const it=byId[sec][id],s=R.st[id];const g=grade(it,s.ans);score+=g;max++;if(answeredQ(it,s.ans))record(sec,id,isRight(it,s.ans))}));
- S.exams[sec].push({d:Date.now(),full:!R.mini,exam:R.exam?1:0,score:Math.round(score*100)/100,max});save();
+ S.exams[sec].push({d:Date.now(),full:!R.mini,exam:R.exam?1:0,v:R.v||undefined,score:Math.round(score*100)/100,max});save();
  R.done=true;R.score=score;R.max=max;R.filter="bad";testResult(el)}
 const PHI=z=>{const t1=1/(1+.2316419*Math.abs(z));const d=.3989423*Math.exp(-z*z/2);const p=d*t1*(.3193815+t1*(-.3565638+t1*(1.781478+t1*(-1.821256+t1*1.330274))));return z>0?1-p:p};
 function examExtra(R){const sec=R.sec;const z=(R.score-.4*R.max)/(.17*R.max);const pc=Math.max(1,Math.min(99,Math.round(100*PHI(z))));
@@ -551,7 +554,7 @@ function testResult(el){const R=RUN,sec=R.sec;const all=R.parts.flatMap(p=>p.ids
  $("#nt").onclick=()=>{RUN=null;render()};
 }
 window.addEventListener("beforeunload",e=>{if(RUN&&!RUN.done){e.preventDefault();e.returnValue=""}});
- 
+
 /* ---------- REFERENCE ---------- */
 function refView(sec,el){const R=window.REF[sec];
  el.innerHTML=`<section class="panel"><nav class="toc">${R.map((x,i)=>`<a href="#" data-to="r${i}">${L(x.t)}</a>`).join("")}</nav></section>`+
@@ -560,9 +563,8 @@ function refView(sec,el){const R=window.REF[sec];
  const gi=$("#glossQ");if(gi){const draw=()=>{const q=gi.value.trim().toLowerCase();const rows=BANK.mats.glossary.filter(w=>!q||w.slice(1).join(" ").toLowerCase().includes(q));let prev="";
   $("#glossT").innerHTML=rows.map(w=>{const g=w[0]!==prev?`<tr><th colspan="3" class="label" style="padding-top:14px">${w[0]}</th></tr>`:"";prev=w[0];return g+`<tr><td><b>${w[1]}</b></td><td>${w[2]}</td><td>${S.lang==="ru"?w[3]:""}</td></tr>`}).join("")};gi.oninput=draw;draw()}
 }
- 
+
 /* ---------- boot ---------- */
 if(!location.hash)history.replaceState(null,"","#home");
 render();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
- 

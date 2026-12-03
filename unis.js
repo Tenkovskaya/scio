@@ -91,4 +91,3 @@ window.STEPS=[
  {id:"invite",f:"all",d:"2027-07-15",ap:1,t:T("Взять подтверждение о приёме (приглашение) для визы / ВНЖ на учёбу","Get the confirmation of admission (invitation) for the visa / study residence permit","Vyžiadať potvrdenie o prijatí na účely víza / prechodného pobytu na štúdium"),n:T("Нужно, только если тебе требуется виза или ВНЖ. Само подтверждение выдаёт учебный отдел после решения о приёме.","Only if you need a visa or residence permit. The study office issues it after the admission decision.","Len ak potrebuješ vízum alebo pobyt. Potvrdenie vydá študijné oddelenie po rozhodnutí o prijatí.")},
  {id:"dorm",f:"all",d:"2027-07-15",ap:1,t:T("Подать заявку на общежитие (UK — в июле)","Apply for a dorm place (UK — in July)","Podať žiadosť o ubytovanie (UK — v júli)")}];
 })();
- 
